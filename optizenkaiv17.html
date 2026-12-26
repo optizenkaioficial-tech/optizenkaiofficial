@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OptiZenkai — Optimización Extrema para Minecraft Bedrock</title>
+  <style>
+    :root {
+      --accent: #f97316;
+      --accent-glow: rgba(249, 115, 22, 0.4);
+      --accent-sec: #38bdf8;
+      --power-shadow: 0 0 35px var(--accent-glow);
+      --orb-scale: 1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #05070b; color: #f8fafc; line-height: 1.6; overflow-x: hidden; min-height: 100vh; transition: all 0.3s ease; }
+
+    body.vanilla-mode * {
+      font-family: 'Minecraft', 'Minecraftia', 'Press Start 2P', 'Lucida Console', 'Courier New', monospace !important;
+      letter-spacing: 1px;
+    }
+    body.vanilla-mode h1, body.vanilla-mode h2, body.vanilla-mode h3 {
+      text-transform: uppercase;
+      text-shadow: 3px 3px 0px #000000 !important;
+    }
+    body.vanilla-mode .mode-card, body.vanilla-mode .detail-panel, body.vanilla-mode .download-box, body.vanilla-mode .spec-item, body.vanilla-mode .spec-visual, body.vanilla-mode select, body.vanilla-mode input, body.vanilla-mode textarea, body.vanilla-mode .sponsor-box {
+      border-radius: 2px !important;
+      border-width: 2px !important;
+    }
+    body.vanilla-mode .enter-tag, body.vanilla-mode .btn-download, body.vanilla-mode .back-btn {
+      border-radius: 2px !important;
+      box-shadow: inset -3px -3px 0 rgba(0,0,0,0.5), inset 3px 3px 0 rgba(255,255,255,0.4) !important;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+    }
+
+    .cyber-grid { position: fixed; inset: 0; background-image: linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px); background-size: 46px 46px; pointer-events: none; z-index: 0; }
+    .energy-orb { position: fixed; top: -150px; left: 50%; transform: translateX(-50%) scale(var(--orb-scale)); width: 920px; height: 520px; background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%); filter: blur(38px); pointer-events: none; z-index: 0; transition: background 0.45s ease, transform 0.5s ease; }
+    header { position: relative; z-index: 2; background: rgba(11, 15, 23, 0.9); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 1.1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
+    .logo { font-size: 1.65rem; font-weight: 900; color: var(--accent); cursor: pointer; text-shadow: 0 0 18px var(--accent-glow); transition: transform 0.2s ease, color 0.3s ease; display: flex; align-items: center; gap: 0.75rem; }
+    .logo:hover { transform: scale(1.04); }
+    .logo span { color: var(--accent-sec); }
+    .header-controls { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .sound-btn { background: #1e293b; color: #f8fafc; border: 1px solid rgba(255,255,255,0.2); padding: 0.42rem 0.95rem; border-radius: 999px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; display: inline-flex; align-items: center; gap: 0.45rem; }
+    .sound-btn:hover { border-color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+    .sound-btn:active { transform: scale(0.92); }
+    .sound-btn.vanilla-active { background: #14532d; border-color: #22c55e; color: #86efac; box-shadow: 0 0 14px rgba(34, 197, 94, 0.45); border-radius: 2px; }
+    .sound-btn.vibrant-active { background: rgba(127, 29, 29, 0.75); border-color: #ef4444; color: #fecaca; box-shadow: 0 0 16px rgba(239, 68, 68, 0.55); }
+
+    /* Esfera Roja 3D Brillante Giratoria (Vibrant Visuals) */
+    .vibrant-orb-3d {
+      width: 17px; height: 17px; border-radius: 50%; position: relative; flex-shrink: 0;
+      transform-style: preserve-3d;
+      background: radial-gradient(circle at 32% 28%, #ff9a9a 0%, #ef4444 45%, #7f1d1d 88%, #450a0a 100%);
+      box-shadow: 0 0 12px #ef4444, 0 0 22px rgba(239, 68, 68, 0.8), inset -3px -3px 6px rgba(0, 0, 0, 0.65);
+      animation: girarEsferaVibrant 2.6s linear infinite;
+      transition: filter 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+    }
+    .vibrant-orb-3d::before {
+      content: ""; position: absolute; inset: -3px; border-radius: 50%;
+      border: 1.5px solid rgba(252, 165, 165, 0.85);
+      border-top-color: transparent; border-bottom-color: transparent;
+      transform: rotateX(68deg);
+      animation: girarAnilloVibrant 1.8s linear infinite;
+    }
+    .vibrant-orb-3d.off {
+      background: radial-gradient(circle at 32% 28%, #94a3b8 0%, #475569 55%, #1e293b 100%);
+      box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.6);
+      animation-play-state: paused;
+      opacity: 0.65;
+    }
+    .vibrant-orb-3d.off::before { display: none; }
+    @keyframes girarEsferaVibrant {
+      0%   { transform: rotateY(0deg) rotateZ(12deg); filter: brightness(1); }
+      50%  { transform: rotateY(180deg) rotateZ(-12deg); filter: brightness(1.35); }
+      100% { transform: rotateY(360deg) rotateZ(12deg); filter: brightness(1); }
+    }
+    @keyframes girarAnilloVibrant {
+      0%   { transform: rotateX(68deg) rotateZ(0deg); }
+      100% { transform: rotateX(68deg) rotateZ(360deg); }
+    }
+
+    /* Barra de Agradecimientos y Patrocinadores */
+    .thanks-bar {
+      position: relative; z-index: 2;
+      background: rgba(8, 12, 20, 0.92);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 0.45rem 1.5rem;
+      display: flex; align-items: center; gap: 0.85rem;
+      overflow: hidden; font-size: 0.8rem;
+    }
+    .thanks-label {
+      background: var(--accent); color: #05080c;
+      font-weight: 900; padding: 0.18rem 0.6rem;
+      border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .thanks-track {
+      display: flex; gap: 1.8rem; white-space: nowrap;
+      animation: deslizarGracias 24s linear infinite;
+    }
+    .thanks-bar:hover .thanks-track { animation-play-state: paused; }
+    .thanks-item { color: #cbd5e1; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .thanks-item strong { color: var(--accent-sec); }
+    @keyframes deslizarGracias {
+      0%   { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Recuadro Silencioso de Patrocinador / Showcase */
+    .sponsor-box {
+      position: fixed; right: 16px; bottom: 16px; z-index: 20;
+      width: 245px; background: rgba(11, 15, 23, 0.95);
+      border: 1px solid var(--accent); border-radius: 12px;
+      padding: 0.65rem; box-shadow: 0 10px 28px rgba(0,0,0,0.85), 0 0 16px var(--accent-glow);
+      backdrop-filter: blur(8px); transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .sponsor-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; font-weight: 800; color: var(--accent);
+      margin-bottom: 0.45rem; text-transform: uppercase;
+    }
+    .sponsor-close {
+      background: #1e293b; color: #cbd5e1; border: none;
+      width: 20px; height: 20px; border-radius: 50%;
+      cursor: pointer; font-size: 0.75rem; line-height: 1;
+    }
+    .sponsor-close:hover { background: var(--accent); color: #05080c; }
+    .sponsor-screen {
+      width: 100%; height: 112px; border-radius: 8px;
+      background: linear-gradient(135deg, #090d16, #131c2e);
+      border: 1px solid rgba(255,255,255,0.08);
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 0.6rem; cursor: pointer;
+    }
+    .sponsor-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .sponsor-pulse {
+      width: 10px; height: 10px; border-radius: 50%; background: #22c55e;
+      box-shadow: 0 0 10px #22c55e; margin-bottom: 0.35rem;
+      animation: latidoSponsor 1.6s infinite ease-in-out;
+    }
+    @keyframes latidoSponsor {
+      0%, 100% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+    .sponsor-title { font-size: 0.82rem; font-weight: 800; color: #f8fafc; z-index: 2; }
+    .sponsor-sub { font-size: 0.7rem; color: #94a3b8; z-index: 2; margin-top: 0.15rem; }
+    /* Escenario 3D sin aplastamiento al golpear */
+    .shape-stage {
+      width: 38px; height: 38px; perspective: 600px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; cursor: pointer; position: relative;
+      transform-style: preserve-3d;
+    }
+    .shape-stage.lg { width: 48px; height: 48px; }
+    .shape-stage.hit-bounce { animation: reboteImpacto 0.42s cubic-bezier(0.22, 1.4, 0.36, 1); }
+    .shape-rotator {
+      width: 24px; height: 24px; position: relative;
+      transform-style: preserve-3d;
+      animation: rotarFigura 6s infinite linear;
+    }
+    .shape-stage.lg .shape-rotator { width: 28px; height: 28px; }
+    .shape-stage:hover .shape-rotator { animation-duration: 1.5s; }
+    .shape-stage.hit-bounce .shape-rotator { animation: giroRapidoHit 0.42s ease-out; }
+
+    .cube-face {
+      position: absolute; inset: 0;
+      background: var(--cube-color, var(--accent));
+      border: 1.5px solid rgba(255,255,255,0.5);
+      box-shadow: inset 0 0 7px rgba(0,0,0,0.45), 0 0 12px var(--cube-color, var(--accent));
+      backface-visibility: visible;
+    }
+    .cube-face.f-front  { transform: translateZ(12px); filter: brightness(1.05); }
+    .cube-face.f-back   { transform: rotateY(180deg) translateZ(12px); filter: brightness(0.75); }
+    .cube-face.f-right  { transform: rotateY(90deg) translateZ(12px); filter: brightness(0.88); }
+    .cube-face.f-left   { transform: rotateY(-90deg) translateZ(12px); filter: brightness(0.88); }
+    .cube-face.f-top    { transform: rotateX(90deg) translateZ(12px); filter: brightness(1.25); }
+    .cube-face.f-bottom { transform: rotateX(-90deg) translateZ(12px); filter: brightness(0.6); }
+
+    .shape-stage.lg .cube-face.f-front  { transform: translateZ(14px); }
+    .shape-stage.lg .cube-face.f-back   { transform: rotateY(180deg) translateZ(14px); }
+    .shape-stage.lg .cube-face.f-right  { transform: rotateY(90deg) translateZ(14px); }
+    .shape-stage.lg .cube-face.f-left   { transform: rotateY(-90deg) translateZ(14px); }
+    .shape-stage.lg .cube-face.f-top    { transform: rotateX(90deg) translateZ(14px); }
+    .shape-stage.lg .cube-face.f-bottom { transform: rotateX(-90deg) translateZ(14px); }
+
+    .pyr-face {
+      position: absolute; inset: 0;
+      background: var(--cube-color, var(--accent));
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      transform-origin: 50% 100%;
+      box-shadow: 0 0 12px var(--cube-color, var(--accent));
+    }
+    .pyr-face.p1 { transform: rotateY(0deg) translateZ(11px) rotateX(28deg); filter: brightness(1.15); }
+    .pyr-face.p2 { transform: rotateY(90deg) translateZ(11px) rotateX(28deg); filter: brightness(0.9); }
+    .pyr-face.p3 { transform: rotateY(180deg) translateZ(11px) rotateX(28deg); filter: brightness(0.72); }
+    .pyr-face.p4 { transform: rotateY(270deg) translateZ(11px) rotateX(28deg); filter: brightness(0.95); }
+
+    .star-blade {
+      position: absolute; inset: -3px;
+      background: var(--cube-color, var(--accent));
+      clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+      box-shadow: 0 0 15px var(--cube-color, var(--accent));
+    }
+    .star-blade.sb1 { transform: rotateY(0deg); filter: brightness(1.2); }
+    .star-blade.sb2 { transform: rotateY(60deg); filter: brightness(0.95); }
+    .star-blade.sb3 { transform: rotateY(120deg); filter: brightness(0.8); }
+    .star-blade.sb4 { transform: rotateX(90deg); filter: brightness(1.3); }
+
+    .ultra-shell { position: absolute; inset: -2px; transform-style: preserve-3d; }
+    .ultra-core  { position: absolute; inset: 5px; transform-style: preserve-3d; animation: rotarInverso 2.8s infinite linear; }
+    .ultra-face {
+      position: absolute; inset: 0;
+      border: 1.8px solid var(--cube-color, var(--accent));
+      background: rgba(255,255,255,0.12);
+      box-shadow: 0 0 14px var(--cube-color, var(--accent));
+    }
+    .ultra-face.uf1 { transform: translateZ(16px); }
+    .ultra-face.uf2 { transform: rotateY(180deg) translateZ(16px); }
+    .ultra-face.uf3 { transform: rotateY(90deg) translateZ(16px); }
+    .ultra-face.uf4 { transform: rotateY(-90deg) translateZ(16px); }
+    .ultra-face.uf5 { transform: rotateX(90deg) translateZ(16px); }
+    .ultra-face.uf6 { transform: rotateX(-90deg) translateZ(16px); }
+    .core-face {
+      position: absolute; inset: 0;
+      background: #ffffff;
+      box-shadow: 0 0 16px #fff, 0 0 24px var(--cube-color, var(--accent));
+    }
+    .core-face.cf1 { transform: translateZ(9px); }
+    .core-face.cf2 { transform: rotateY(180deg) translateZ(9px); }
+    .core-face.cf3 { transform: rotateY(90deg) translateZ(9px); }
+    .core-face.cf4 { transform: rotateY(-90deg) translateZ(9px); }
+    .core-face.cf5 { transform: rotateX(90deg) translateZ(9px); }
+    .core-face.cf6 { transform: rotateX(-90deg) translateZ(9px); }
+
+    @keyframes rotarFigura {
+      0%   { transform: rotateX(-22deg) rotateY(0deg); }
+      100% { transform: rotateX(-22deg) rotateY(360deg); }
+    }
+    @keyframes rotarInverso {
+      0%   { transform: rotateX(25deg) rotateY(360deg) rotateZ(0deg); }
+      100% { transform: rotateX(25deg) rotateY(0deg) rotateZ(360deg); }
+    }
+    @keyframes reboteImpacto {
+      0%   { transform: translateY(0) scale(1); filter: brightness(1); }
+      28%  { transform: translateY(-9px) scale(1.26); filter: brightness(1.65); }
+      62%  { transform: translateY(3px) scale(0.92); filter: brightness(1.2); }
+      100% { transform: translateY(0) scale(1); filter: brightness(1); }
+    }
+    @keyframes giroRapidoHit {
+      0%   { transform: rotateX(-22deg) rotateY(0deg); }
+      100% { transform: rotateX(-22deg) rotateY(720deg); }
+    }
+    .title-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.55rem; }
+    .title-row h2 { margin-bottom: 0 !important; }
+    .container { position: relative; z-index: 2; max-width: 960px; margin: 0 auto; padding: 2rem 1.2rem 6rem; perspective: 1200px; }
+    .hero { text-align: center; margin-bottom: 2.5rem; }
+    .hero h1 { font-size: 2.4rem; font-weight: 900; margin-bottom: 0.6rem; background: linear-gradient(90deg, var(--accent), #facc15, var(--accent-sec)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: #94a3b8; font-size: 1.05rem; }
+    .modes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.3rem; margin-bottom: 3rem; }
+    .mode-card { background: rgba(14, 19, 29, 0.88); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 1.6rem; cursor: pointer; transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.3s ease; display: flex; flex-direction: column; justify-content: space-between; transform-style: preserve-3d; }
+    .mode-card:hover { transform: translateY(-6px); border-color: var(--card-color); box-shadow: 0 12px 30px rgba(0,0,0,0.75), 0 0 20px rgba(255,255,255,0.06); }
+    .mode-card h2 { font-size: 1.3rem; color: var(--card-color); }
+    .mode-card p { color: #cbd5e1; font-size: 0.92rem; margin-bottom: 1.2rem; }
+    .enter-tag { font-size: 0.85rem; font-weight: 800; color: #05080c; background: var(--card-color); padding: 0.5rem 1rem; border-radius: 8px; text-align: center; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .mode-card:hover .enter-tag { box-shadow: 0 0 14px var(--card-color); }
+
+    @keyframes giroEntrada {
+      0% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; }
+      55% { transform: perspective(900px) rotateY(200deg) scale(1.08); border-color: var(--card-color); box-shadow: 0 0 38px var(--card-color); opacity: 0.95; }
+      100% { transform: perspective(900px) rotateY(360deg) scale(0.75); opacity: 0; }
+    }
+    @keyframes desvanecerOtras { to { opacity: 0; transform: scale(0.92); } }
+    @keyframes aparecerPanel { 0% { opacity: 0; transform: translateY(22px) scale(0.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes popIcono { 0% { transform: scale(0.72) rotate(-6deg); opacity: 0.4; } 60% { transform: scale(1.14) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+    @keyframes pulsoUltra { 0%, 100% { box-shadow: var(--power-shadow); } 50% { box-shadow: 0 0 55px var(--accent-glow), inset 0 0 22px rgba(255,255,255,0.06); } }
+    .card-spinning { animation: giroEntrada 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important; pointer-events: none; z-index: 10; }
+    .card-fading { animation: desvanecerOtras 0.38s ease forwards !important; pointer-events: none; }
+    .panel-enter { animation: aparecerPanel 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .ultra-aura { animation: pulsoUltra 2.6s infinite ease-in-out; }
+    .hidden { display: none !important; }
+    .back-btn { background: #1e293b; color: #fff; border: 1px solid #334155; padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 700; margin-bottom: 1.5rem; transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease; }
+    .back-btn:hover { background: #273549; border-color: var(--accent); transform: translateX(-4px); }
+    .detail-panel { background: rgba(14, 19, 29, 0.95); border: 2px solid var(--accent); border-radius: 18px; padding: 2rem; box-shadow: var(--power-shadow); margin-bottom: 2.5rem; transition: box-shadow 0.45s ease, border-color 0.35s ease; }
+    .detail-panel h2 { font-size: 1.75rem; color: var(--accent); text-shadow: 0 0 14px var(--accent-glow); }
+    .specs-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; background: #070a10; padding: 1.2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); box-shadow: inset 0 2px 14px rgba(0,0,0,0.8); }
+    .spec-item { display: flex; align-items: center; gap: 0.85rem; background: #0a0f18; padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.07); transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+    .spec-item:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+    .spec-visual { width: 54px; height: 54px; flex-shrink: 0; background: #05080e; border: 1px solid var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 14px var(--accent-glow); transition: border-color 0.3s ease, box-shadow 0.35s ease, transform 0.25s ease; }
+    .icon-pop { animation: popIcono 0.3s ease forwards; }
+    .spec-control { flex: 1; min-width: 0; }
+    label { display: block; font-size: 0.82rem; color: #e2e8f0; margin-bottom: 0.35rem; font-weight: 700; }
+    select, input, textarea { width: 100%; background: #0d131d; color: #fff; border: 1px solid #334155; padding: 0.65rem; border-radius: 8px; font-size: 0.9rem; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+
+    .download-box { position: relative; overflow: hidden; background: #080b11; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 1.5rem; box-shadow: 0 8px 24px rgba(0,0,0,0.65); transition: border-color 0.35s ease, box-shadow 0.35s ease; }
+    .download-box > *:not(.creeper-bg) { position: relative; z-index: 2; }
+    .creeper-bg {
+      position: absolute; right: 24px; bottom: 10px; width: 144px; height: 144px;
+      pointer-events: none; z-index: 1; opacity: 0; filter: blur(3.5px);
+      background-color: #22c55e; border-radius: 4px;
+      background-image: linear-gradient(#052e16, #052e16), linear-gradient(#052e16, #052e16), linear-gradient(#052e16, #052e16), linear-gradient(#052e16, #052e16), linear-gradient(#052e16, #052e16);
+      background-size: 36px 36px, 36px 36px, 36px 54px, 18px 54px, 18px 54px;
+      background-position: 18px 18px, 90px 18px, 54px 54px, 36px 72px, 90px 72px;
+      background-repeat: no-repeat;
+      transform: scale(0.85) rotate(4deg); transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    body.vanilla-mode .creeper-bg { opacity: 0.34; transform: scale(1) rotate(0deg); }
+    .badges { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0.8rem 0 1.2rem; }
+    .badge { background: #1e293b; color: var(--accent-sec); font-size: 0.8rem; padding: 0.3rem 0.75rem; border-radius: 6px; font-weight: 700; border: 1px solid rgba(255,255,255,0.06); }
+    .code-box { background: rgba(4, 6, 9, 0.88); border: 1px solid #1e293b; border-radius: 8px; padding: 1rem; margin-bottom: 1.2rem; font-family: Consolas, monospace; font-size: 0.85rem; color: #a7f3d0; box-shadow: inset 0 2px 10px rgba(0,0,0,0.85); }
+    .btn-download { display: inline-block; background: var(--accent); color: #05080c; font-weight: 900; text-decoration: none; padding: 0.85rem 1.6rem; border-radius: 10px; cursor: pointer; border: none; transition: transform 0.18s ease, box-shadow 0.2s ease; }
+    .btn-download:hover { transform: scale(1.03); box-shadow: 0 0 24px var(--accent-glow); }
+    .btn-download:active { transform: scale(0.96); }
+    .comments-section { background: rgba(14, 19, 29, 0.88); border: 1px solid rgba(255,255,255,0.09); border-radius: 16px; padding: 1.8rem; margin-top: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .comment-form { display: grid; gap: 0.9rem; margin: 1rem 0 1.5rem; }
+    .comment-item { background: #080b11; border: 1px solid #1e293b; border-radius: 10px; padding: 1rem; margin-bottom: 0.7rem; }
+  </style>
+</head>
+<body>
+  <div class="cyber-grid"></div>
+  <div class="energy-orb"></div>
+  <header>
+    <div class="logo" onclick="volverInicio()">
+      <div class="shape-stage" style="--cube-color:var(--accent)" onclick="golpearFigura(event, this)">
+        <div class="shape-rotator">
+          <div class="cube-face f-front"></div><div class="cube-face f-back"></div>
+          <div class="cube-face f-right"></div><div class="cube-face f-left"></div>
+          <div class="cube-face f-top"></div><div class="cube-face f-bottom"></div>
+        </div>
+      </div>
+      <div>Opti<span>Zenkai</span></div>
+    </div>
+    <div class="header-controls">
+      <button class="sound-btn vibrant-active" id="btn-vibrant" onclick="toggleVibrant()">
+        <span class="vibrant-orb-3d" id="vibrant-orb"></span>
+        <span id="vibrant-txt">Vibrant Visuals: Activo</span>
+      </button>
+      <button class="sound-btn" id="btn-vanilla" onclick="toggleVanilla()">🟩 Vanilla: OFF</button>
+      <button class="sound-btn" id="btn-idioma" onclick="cambiarIdioma()">🌐 ES</button>
+      <button class="sound-btn" id="btn-sonido" onclick="toggleSonido()">🔊 Sonido: ON</button>
+    </div>
+  </header>
+
+  <div class="thanks-bar">
+    <span class="thanks-label" id="thanks-lbl">⭐ Agradecimientos</span>
+    <div class="thanks-track" id="thanks-track"></div>
+  </div>
+
+  <div class="sponsor-box" id="sponsor-box">
+    <div class="sponsor-header">
+      <span id="sp-badge">📢 Patrocinador</span>
+      <button class="sponsor-close" onclick="cerrarSponsor()" title="Cerrar">×</button>
+    </div>
+    <div class="sponsor-screen" id="sp-screen" onclick="clicSponsor()">
+      <div class="sponsor-pulse"></div>
+      <div class="sponsor-title" id="sp-title">Espacio Patrocinado (Sin Sonido)</div>
+      <div class="sponsor-sub" id="sp-sub">Tu servidor o canal aquí • Clic para info</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="vista-inicio">
+      <section class="hero">
+        <h1 id="hero-titulo">Elige tu Modo de Poder OptiZenkai</h1>
+        <p id="hero-sub">Entra a un apartado, pon las especificaciones de tu PC o Celular y descarga tu versión exacta.</p>
+      </section>
+      <div class="modes-grid">
+        <div class="mode-card" style="--card-color:#f97316" onclick="abrirModo('kaioken', this)">
+          <div>
+            <div class="title-row">
+              <div class="shape-stage" style="--cube-color:#f97316" onclick="golpearFigura(event, this)">
+                <div class="shape-rotator">
+                  <div class="cube-face f-front"></div><div class="cube-face f-back"></div>
+                  <div class="cube-face f-right"></div><div class="cube-face f-left"></div>
+                  <div class="cube-face f-top"></div><div class="cube-face f-bottom"></div>
+                </div>
+              </div>
+              <h2 id="card-kaioken-t">Zenkai Kaioken</h2>
+            </div>
+            <p id="card-kaioken-d">Equilibrio total entre FPS altos y Visuales Vibrantes sin lag de entrada.</p>
+          </div>
+          <span class="enter-tag" id="card-kaioken-b">Entrar a Kaioken →</span>
+        </div>
+
+        <div class="mode-card" style="--card-color:#06b6d4" onclick="abrirModo('sharp', this)">
+          <div>
+            <div class="title-row">
+              <div class="shape-stage" style="--cube-color:#06b6d4" onclick="golpearFigura(event, this)">
+                <div class="shape-rotator">
+                  <div class="cube-face f-front"></div><div class="cube-face f-back"></div>
+                  <div class="cube-face f-right"></div><div class="cube-face f-left"></div>
+                  <div class="cube-face f-top"></div><div class="cube-face f-bottom"></div>
+                </div>
+              </div>
+              <h2 id="card-sharp-t">Zenkai Nitidez (TAAU)</h2>
+            </div>
+            <p id="card-sharp-d">Reconstrucción TAAU alta (65% a 85%) para eliminar bordes borrosos.</p>
+          </div>
+          <span class="enter-tag" id="card-sharp-b">Entrar a Nitidez TAAU →</span>
+        </div>
+
+        <div class="mode-card" style="--card-color:#10b981" onclick="abrirModo('horizon', this)">
+          <div>
+            <div class="title-row">
+              <div class="shape-stage" style="--cube-color:#10b981" onclick="golpearFigura(event, this)">
+                <div class="shape-rotator">
+                  <div class="cube-face f-front"></div><div class="cube-face f-back"></div>
+                  <div class="cube-face f-right"></div><div class="cube-face f-left"></div>
+                  <div class="cube-face f-top"></div><div class="cube-face f-bottom"></div>
+                </div>
+              </div>
+              <h2 id="card-horizon-t">Zenkai Horizon (Chunks)</h2>
+            </div>
+            <p id="card-horizon-d">Rendimiento máximo con distancia de visión ampliada (12 a 24 chunks).</p>
+          </div>
+          <span class="enter-tag" id="card-horizon-b">Entrar a Horizon →</span>
+        </div>
+        <div class="mode-card" style="--card-color:#eab308" onclick="abrirModo('max', this)">
+          <div>
+            <div class="title-row">
+              <div class="shape-stage" style="--cube-color:#eab308" onclick="golpearFigura(event, this)">
+                <div class="shape-rotator">
+                  <div class="cube-face f-front"></div><div class="cube-face f-back"></div>
+                  <div class="cube-face f-right"></div><div class="cube-face f-left"></div>
+                  <div class="cube-face f-top"></div><div class="cube-face f-bottom"></div>
+                </div>
+              </div>
+              <h2 id="card-max-t">Zenkai Gráficos Máximos</h2>
+            </div>
+            <p id="card-max-d">Exprime el tope gráfico seguro que soporta tu PC Gamer o Celular.</p>
+          </div>
+          <span class="enter-tag" id="card-max-b">Entrar a Gráficos Max →</span>
+        </div>
+
+        <div class="mode-card" style="--card-color:#60a5fa" onclick="abrirModo('base', this)">
+          <div>
+            <div class="title-row">
+              <div class="shape-stage" style="--cube-color:#60a5fa" onclick="golpearFigura(event, this)">
+                <div class="shape-rotator">
+                  <div class="cube-face f-front"></div><div class="cube-face f-back"></div>
+                  <div class="cube-face f-right"></div><div class="cube-face f-left"></div>
+                  <div class="cube-face f-top"></div><div class="cube-face f-bottom"></div>
+                </div>
+              </div>
+              <h2 id="card-base-t">Zenkai Ultra FPS (Base)</h2>
+            </div>
+            <p id="card-base-d">Rescate extremo de rendimiento para equipos de bajos recursos o 4 GB RAM.</p>
+          </div>
+          <span class="enter-tag" id="card-base-b">Entrar a Ultra FPS →</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="vista-modo" class="hidden">
+      <button class="back-btn" id="btn-volver" onclick="volverInicio()">← Volver a todos los modos</button>
+      <div class="detail-panel" id="panel-detalle">
+        <div class="title-row">
+          <div class="shape-stage lg" id="modo-figura-3d" style="--cube-color:var(--accent)" onclick="golpearFigura(event, this)">
+            <div class="shape-rotator">
+              <div class="cube-face f-front"></div><div class="cube-face f-back"></div>
+              <div class="cube-face f-right"></div><div class="cube-face f-left"></div>
+              <div class="cube-face f-top"></div><div class="cube-face f-bottom"></div>
+            </div>
+          </div>
+          <h2 id="modo-titulo">Modo</h2>
+        </div>
+        <p id="modo-descripcion" style="color:#cbd5e1;"></p>
+
+        <div class="specs-form">
+          <div class="spec-item">
+            <div class="spec-visual" id="vis-device"></div>
+            <div class="spec-control">
+              <label id="lbl-dev" for="spec-device">1. Tu Dispositivo</label>
+              <select id="spec-device" onchange="calcularVersion(true)">
+                <option id="opt-dev-android" value="android">Celular / Tablet (Android)</option>
+                <option id="opt-dev-laptop" value="laptop">Laptop / PC Integrada</option>
+                <option id="opt-dev-pcgamer" value="pcgamer">PC Gamer / Gráfica Dedicada</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-visual" id="vis-ram"></div>
+            <div class="spec-control">
+              <label id="lbl-ram" for="spec-ram">2. Memoria RAM</label>
+              <select id="spec-ram" onchange="calcularVersion(true)">
+                <option id="opt-ram-4" value="4gb">4 GB RAM o menos</option>
+                <option id="opt-ram-8" value="8gb" selected>6 GB - 8 GB RAM</option>
+                <option id="opt-ram-16" value="16gb">12 GB - 16 GB+ RAM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-visual" id="vis-cpu"></div>
+            <div class="spec-control">
+              <label id="lbl-cpu" for="spec-cpu">3. Procesador</label>
+              <select id="spec-cpu" onchange="calcularVersion(true)">
+                <option id="opt-cpu-baja" value="baja">Gama Baja (Helio / Celeron)</option>
+                <option id="opt-cpu-media" value="media" selected>Gama Media (Snapdragon 700 / Core i5 / Ryzen 5)</option>
+                <option id="opt-cpu-alta" value="alta">Gama Alta (Snapdragon 8 / Core i7-i9 / Ryzen 7)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-visual" id="vis-ver"></div>
+            <div class="spec-control">
+              <label id="lbl-ver" for="spec-ver">4. Versión Minecraft</label>
+              <select id="spec-ver" onchange="calcularVersion(true)">
+                <option id="opt-ver-26" value="26x" selected>Bedrock 26.x (Actual)</option>
+                <option id="opt-ver-21" value="1.21x">Bedrock 1.21.x (Clásica)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="download-box" id="caja-descarga"></div>
+      </div>
+    </div>
+    <section class="comments-section">
+      <h3 id="comm-titulo">💬 Comentarios y Reportes de la Comunidad</h3>
+      <form class="comment-form" onsubmit="agregarComentario(event)">
+        <input type="text" id="nombre" placeholder="Tu Nombre / Gamertag" required />
+        <input type="text" id="equipo" placeholder="Tu Celular o PC y Modo Usado" required />
+        <textarea id="mensaje" rows="2" placeholder="Escribe tu comentario o sugerencia..." required></textarea>
+        <button type="submit" class="btn-download" id="btn-publicar">Publicar Comentario</button>
+      </form>
+      <div id="lista-comentarios"></div>
+    </section>
+  </div>
+
+  <script>
+    let sonidoActivo = true, audioCtx = null, modoActual = 'inicio', animando = false, idiomaActual = 'es', vanillaActivo = false, vibrantActivo = true;
+
+    function tocarSonido(f1, f2, tipo, dur, estilo = 'normal', conEco = false) {
+      if (!sonidoActivo) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t = audioCtx.currentTime;
+
+        const masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(1, t);
+        masterGain.connect(audioCtx.destination);
+
+        if (conEco) {
+          const delay = audioCtx.createDelay();
+          const feedback = audioCtx.createGain();
+          const ecoFilter = audioCtx.createBiquadFilter();
+          delay.delayTime.setValueAtTime(0.22, t);
+          feedback.gain.setValueAtTime(0.45, t);
+          ecoFilter.type = 'lowpass';
+          ecoFilter.frequency.setValueAtTime(1400, t);
+
+          masterGain.connect(delay);
+          delay.connect(ecoFilter);
+          ecoFilter.connect(feedback);
+          feedback.connect(delay);
+          ecoFilter.connect(audioCtx.destination);
+        }
+
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = tipo;
+        o.connect(g);
+        g.connect(masterGain);
+
+        if (estilo === 'electricidad') {
+          o.frequency.setValueAtTime(f1, t);
+          o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+          g.gain.setValueAtTime(0.18, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.start(t);
+          o.stop(t + dur);
+
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.36);
+          const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            output[i] = (Math.random() > 0.72) ? (Math.random() * 2 - 1) : 0;
+          }
+          const spark = audioCtx.createBufferSource();
+          spark.buffer = noiseBuffer;
+
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(2600, t);
+          bp.Q.setValueAtTime(3.5, t);
+
+          const sparkG = audioCtx.createGain();
+          sparkG.gain.setValueAtTime(0.32, t);
+          sparkG.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+
+          spark.connect(bp);
+          bp.connect(sparkG);
+          sparkG.connect(masterGain);
+          spark.start(t);
+
+          const buzz = audioCtx.createOscillator(), buzzG = audioCtx.createGain();
+          buzz.type = 'sawtooth';
+          buzz.frequency.setValueAtTime(120, t);
+          buzz.frequency.linearRampToValueAtTime(60, t + 0.25);
+          buzzG.gain.setValueAtTime(0.14, t);
+          buzzG.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          buzz.connect(buzzG);
+          buzzG.connect(masterGain);
+          buzz.start(t);
+          buzz.stop(t + 0.25);
+        } else if (estilo === 'duro') {
+          o.frequency.setValueAtTime(f1, t);
+          o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+          g.gain.setValueAtTime(0.24, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.start(t);
+          o.stop(t + dur);
+
+          const sub = audioCtx.createOscillator(), subG = audioCtx.createGain();
+          sub.type = 'square';
+          sub.frequency.setValueAtTime(115, t);
+          sub.frequency.exponentialRampToValueAtTime(48, t + 0.11);
+          subG.gain.setValueAtTime(0.18, t);
+          subG.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+          sub.connect(subG);
+          subG.connect(masterGain);
+          sub.start(t);
+          sub.stop(t + 0.11);
+        } else if (estilo === 'suave') {
+          o.frequency.setValueAtTime(f1, t);
+          o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+          g.gain.setValueAtTime(0.09, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.start(t);
+          o.stop(t + dur);
+        } else {
+          o.frequency.setValueAtTime(f1, t);
+          o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+          g.gain.setValueAtTime(0.16, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.start(t);
+          o.stop(t + dur);
+        }
+      } catch (e) {}
+    }
+
+    function golpearFigura(ev, stageEl) {
+      ev.stopPropagation();
+      stageEl.classList.remove('hit-bounce');
+      void stageEl.offsetWidth;
+      stageEl.classList.add('hit-bounce');
+      const tono = 340 + Math.floor(Math.random() * 260);
+      tocarSonido(tono, tono + 280, 'triangle', 0.18, 'duro', modoActual === 'horizon');
+    }
+
+    function cerrarSponsor() {
+      const box = document.getElementById('sponsor-box');
+      if (box) box.style.display = 'none';
+      tocarSonido(400, 260, 'sine', 0.12, 'suave', modoActual === 'horizon');
+    }
+
+    function clicSponsor() {
+      tocarSonido(520, 780, 'sine', 0.15, 'suave', modoActual === 'horizon');
+      const t = textos[idiomaActual];
+      alert(t.spAlert);
+    }
+
+    function actualizarFigura3DModo(nivel) {
+      const stage = document.getElementById('modo-figura-3d');
+      if (!stage) return;
+      if (stage.dataset.nivel === nivel) return;
+      stage.dataset.nivel = nivel;
+
+      const htmlFiguras = {
+        bajo: '<div class="shape-rotator"><div class="pyr-face p1"></div><div class="pyr-face p2"></div><div class="pyr-face p3"></div><div class="pyr-face p4"></div></div>',
+        medio: '<div class="shape-rotator"><div class="cube-face f-front"></div><div class="cube-face f-back"></div><div class="cube-face f-right"></div><div class="cube-face f-left"></div><div class="cube-face f-top"></div><div class="cube-face f-bottom"></div></div>',
+        alto: '<div class="shape-rotator"><div class="star-blade sb1"></div><div class="star-blade sb2"></div><div class="star-blade sb3"></div><div class="star-blade sb4"></div></div>',
+        ultra: '<div class="shape-rotator"><div class="ultra-shell"><div class="ultra-face uf1"></div><div class="ultra-face uf2"></div><div class="ultra-face uf3"></div><div class="ultra-face uf4"></div><div class="ultra-face uf5"></div><div class="ultra-face uf6"></div></div><div class="ultra-core"><div class="core-face cf1"></div><div class="core-face cf2"></div><div class="core-face cf3"></div><div class="core-face cf4"></div><div class="core-face cf5"></div><div class="core-face cf6"></div></div></div>'
+      };
+
+      stage.innerHTML = htmlFiguras[nivel] || htmlFiguras.medio;
+      stage.classList.remove('hit-bounce');
+      void stage.offsetWidth;
+      stage.classList.add('hit-bounce');
+    }
+
+    function actualizarIconosSpecs(dev, ram, cpu, ver) {
+      const svgsDev = {
+        android: '<svg width="24" height="36" viewBox="0 0 24 36" fill="none"><rect x="4" y="2" width="16" height="32" rx="3" stroke="var(--accent)" stroke-width="2.2" fill="rgba(255,255,255,0.04)"/><line x1="10" y1="5" x2="14" y2="5" stroke="var(--accent-sec)" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="30" r="1.3" fill="var(--accent)"/></svg>',
+        laptop: '<svg width="36" height="28" viewBox="0 0 36 28" fill="none"><rect x="6" y="4" width="24" height="16" rx="2" stroke="var(--accent)" stroke-width="2.2" fill="rgba(255,255,255,0.04)"/><path d="M2 21H34L32 24H4L2 21Z" fill="var(--accent)"/></svg>',
+        pcgamer: '<svg width="38" height="38" viewBox="0 0 38 38" fill="none"><rect x="7" y="3" width="24" height="32" rx="3" stroke="var(--accent)" stroke-width="2.2" fill="rgba(255,255,255,0.05)"/><circle cx="19" cy="12" r="4.5" stroke="var(--accent-sec)" stroke-width="1.8"/><circle cx="19" cy="24" r="4.5" stroke="var(--accent)" stroke-width="1.8"/><line x1="11" y1="31" x2="27" y2="31" stroke="var(--accent)" stroke-width="2"/></svg>'
+      };
+
+      const svgsRam = {
+        '4gb': '<svg width="32" height="24" viewBox="0 0 32 24" fill="none"><rect x="4" y="8" width="24" height="8" rx="1.5" stroke="var(--accent)" stroke-width="2" fill="rgba(255,255,255,0.04)"/><line x1="8" y1="16" x2="8" y2="19" stroke="var(--accent-sec)" stroke-width="1.5"/><line x1="16" y1="16" x2="16" y2="19" stroke="var(--accent-sec)" stroke-width="1.5"/><line x1="24" y1="16" x2="24" y2="19" stroke="var(--accent-sec)" stroke-width="1.5"/></svg>',
+        '8gb': '<svg width="36" height="28" viewBox="0 0 36 28" fill="none"><rect x="4" y="5" width="28" height="7" rx="1.5" stroke="var(--accent)" stroke-width="2" fill="rgba(255,255,255,0.05)"/><rect x="4" y="15" width="28" height="7" rx="1.5" stroke="var(--accent-sec)" stroke-width="2" fill="rgba(255,255,255,0.05)"/></svg>',
+        '16gb': '<svg width="40" height="36" viewBox="0 0 40 36" fill="none"><rect x="4" y="3" width="32" height="5.5" rx="1.2" stroke="var(--accent)" stroke-width="1.9" fill="var(--accent-glow)"/><rect x="4" y="11" width="32" height="5.5" rx="1.2" stroke="var(--accent-sec)" stroke-width="1.9"/><rect x="4" y="19" width="32" height="5.5" rx="1.2" stroke="var(--accent)" stroke-width="1.9" fill="var(--accent-glow)"/><rect x="4" y="27" width="32" height="5.5" rx="1.2" stroke="var(--accent-sec)" stroke-width="1.9"/></svg>'
+      };
+
+      const svgsCpu = {
+        baja: '<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="6" y="6" width="14" height="14" rx="2" stroke="var(--accent)" stroke-width="2"/><rect x="10" y="10" width="6" height="6" fill="var(--accent-sec)"/></svg>',
+        media: '<svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="7" y="7" width="18" height="18" rx="2.5" stroke="var(--accent)" stroke-width="2.2" fill="rgba(255,255,255,0.04)"/><rect x="11" y="11" width="10" height="10" rx="1" stroke="var(--accent-sec)" stroke-width="1.8"/><path d="M12 3V7M20 3V7M12 25V29M20 25V29M3 12H7M3 20H7M25 12H29M25 20H29" stroke="var(--accent)" stroke-width="1.8"/></svg>',
+        alta: '<svg width="38" height="38" viewBox="0 0 38 38" fill="none"><rect x="8" y="8" width="22" height="22" rx="3" stroke="var(--accent)" stroke-width="2.4" fill="var(--accent-glow)"/><rect x="13" y="13" width="12" height="12" rx="1.5" fill="var(--accent)"/><path d="M13 3V8M19 3V8M25 3V8M13 30V35M19 30V35M25 30V35M3 13H8M3 19H8M3 25H8M30 13H35M30 19H35M30 25H35" stroke="var(--accent-sec)" stroke-width="2"/></svg>'
+      };
+
+      const svgsVer = {
+        '26x': '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" stroke="var(--accent)" stroke-width="2.2" fill="var(--accent-glow)"/><text x="18" y="21.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="900">26x</text></svg>',
+        '1.21x': '<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="6" y="6" width="24" height="24" rx="4" stroke="var(--accent-sec)" stroke-width="2.2" fill="rgba(255,255,255,0.05)"/><text x="18" y="21.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="900">21x</text></svg>'
+      };
+
+      const pares = [
+        ['vis-device', svgsDev[dev]],
+        ['vis-ram', svgsRam[ram]],
+        ['vis-cpu', svgsCpu[cpu]],
+        ['vis-ver', svgsVer[ver]]
+      ];
+
+      pares.forEach(function(item) {
+        const box = document.getElementById(item[0]);
+        if (box && box.innerHTML !== item[1]) {
+          box.innerHTML = item[1];
+          box.classList.remove('icon-pop');
+          void box.offsetWidth;
+          box.classList.add('icon-pop');
+        }
+      });
+
+      const panel = document.getElementById('panel-detalle');
+      const dlBox = document.getElementById('caja-descarga');
+      if (ram === '16gb' || cpu === 'alta' || dev === 'pcgamer') {
+        document.documentElement.style.setProperty('--power-shadow', '0 0 52px var(--accent-glow), 0 18px 45px rgba(0,0,0,0.85)');
+        document.documentElement.style.setProperty('--orb-scale', '1.22');
+        if (panel) panel.classList.add('ultra-aura');
+        if (dlBox) dlBox.style.borderColor = 'var(--accent)';
+      } else if (ram === '4gb' && cpu === 'baja') {
+        document.documentElement.style.setProperty('--power-shadow', '0 0 18px var(--accent-glow)');
+        document.documentElement.style.setProperty('--orb-scale', '0.88');
+        if (panel) panel.classList.remove('ultra-aura');
+        if (dlBox) dlBox.style.borderColor = 'rgba(255,255,255,0.12)';
+      } else {
+        document.documentElement.style.setProperty('--power-shadow', '0 0 35px var(--accent-glow)');
+        document.documentElement.style.setProperty('--orb-scale', '1');
+        if (panel) panel.classList.remove('ultra-aura');
+        if (dlBox) dlBox.style.borderColor = 'rgba(255,255,255,0.22)';
+      }
+    }
+    const textos = {
+      es: {
+        vibOn: "Vibrant Visuals: Activo", vibOff: "Vibrant Visuals: Inactivo",
+        vanOn: "🟩 Vanilla: ON", vanOff: "🟩 Vanilla: OFF",
+        langBtn: "🌐 ES", soundOn: "🔊 Sonido: ON", soundOff: "🔇 Sonido: OFF",
+        thanksLbl: "⭐ Agradecimientos",
+        thanksList: [
+          "👑 <strong>Creador OptiZenkai</strong> — Desarrollador del proyecto",
+          "💎 <strong>Espacio Libre (Tu Canal o Server)</strong> — Patrocinador oficial",
+          "🔥 <strong>Comunidad Bedrock</strong> — Pruebas de FPS y feedback",
+          "🚀 <strong>Apoya el Proyecto</strong> — Aparece en la barra superior"
+        ],
+        spBadge: "📢 Patrocinador",
+        spTitle: "Espacio Patrocinado (Sin Sonido)",
+        spSub: "Tu servidor o canal aquí • Clic para info",
+        spAlert: "📢 ¿Quieres promocionar tu servidor de Minecraft Bedrock, canal o pack aquí y aparecer en Agradecimientos? Contáctanos por el Discord oficial de OptiZenkai.",
+        heroT: "Elige tu Modo de Poder OptiZenkai", heroS: "Entra a un apartado, pon las especificaciones de tu PC o Celular y descarga tu versión exacta.",
+        cKaiokenT: "Zenkai Kaioken", cKaiokenD: "Equilibrio total entre FPS altos y Visuales Vibrantes sin lag de entrada.", cKaiokenB: "Entrar a Kaioken →",
+        cSharpT: "Zenkai Nitidez (TAAU)", cSharpD: "Reconstrucción TAAU alta (65% a 85%) para eliminar bordes borrosos.", cSharpB: "Entrar a Nitidez TAAU →",
+        cHorizonT: "Zenkai Horizon (Chunks)", cHorizonD: "Rendimiento máximo con distancia de visión ampliada (12 a 24 chunks).", cHorizonB: "Entrar a Horizon →",
+        cMaxT: "Zenkai Gráficos Máximos", cMaxD: "Exprime el tope gráfico seguro que soporta tu PC Gamer o Celular.", cMaxB: "Entrar a Gráficos Max →",
+        cBaseT: "Zenkai Ultra FPS (Base)", cBaseD: "Rescate extremo de rendimiento para equipos de bajos recursos o 4 GB RAM.", cBaseB: "Entrar a Ultra FPS →",
+        back: "← Volver a todos los modos",
+        lblDev: "1. Tu Dispositivo", optAndroid: "Celular / Tablet (Android)", optLaptop: "Laptop / PC Integrada", optPc: "PC Gamer / Gráfica Dedicada",
+        lblRam: "2. Memoria RAM", optRam4: "4 GB RAM o menos", optRam8: "6 GB - 8 GB RAM", optRam16: "12 GB - 16 GB+ RAM",
+        lblCpu: "3. Procesador", optCpuBaja: "Gama Baja (Helio / Celeron)", optCpuMedia: "Gama Media (Snapdragon 700 / Core i5 / Ryzen 5)", optCpuAlta: "Gama Alta (Snapdragon 8 / Core i7-i9 / Ryzen 7)",
+        lblVer: "4. Versión Minecraft", optVer26: "Bedrock 26.x (Actual)", optVer21: "Bedrock 1.21.x (Clásica)",
+        edLigera: "Edición Ligera (4GB / Gama Baja)", edMedia: "Edición Equilibrada (Gama Media)", edPotente: "Edición Potente (16GB+ / Gama Alta)",
+        verWord: "Versión", fpsUnlim: "Sin límite", dlBtn: "⬇ Descargar",
+        guiaT26: "📋 Guía rápida (Minecraft 26.x — Cierra el juego antes de pegar)",
+        guiaT21: "📋 Guía rápida (Minecraft 1.21.x — Cierra el juego antes de pegar)",
+        guiaAndroid: "📱 Android: Renombra el archivo descargado a options.txt y pégalo (con ZArchiver) en Android/data/com.mojang.minecraftpe/files/games/com.mojang/minecraftpe/.",
+        guiaPC26: "💻 PC (Windows 26.x): Presiona Win + R, abre %appdata%\\Minecraft Bedrock\\Users\\ (entra a tu carpeta de números) \\games\\com.mojang\\minecraftpe\\ y reemplaza options.txt.",
+        guiaPC21: "💻 PC (Windows 1.21.x): Presiona Win + R, abre %localappdata%\\Packages\\Microsoft.MinecraftUWP_8wekyb3d8bbwe\\LocalState\\games\\com.mojang\\minecraftpe\\ y reemplaza options.txt.",
+        commT: "💬 Comentarios y Reportes de la Comunidad", phNombre: "Tu Nombre / Gamertag", phEquipo: "Tu Celular o PC y Modo Usado", phMsg: "Escribe tu comentario o sugerencia...", btnPub: "Publicar Comentario",
+        modos: {
+          kaioken: { t: "Modo Zenkai Kaioken", d: "Selecciona tu hardware para generar el archivo optimizado Kaioken." },
+          sharp: { t: "Modo Zenkai Nitidez (TAAU)", d: "Ajusta la nitidez TAAU según tu equipo para máxima claridad sin perder FPS." },
+          horizon: { t: "Modo Zenkai Horizon", d: "Configura tu equipo para desbloquear el máximo de chunks posible." },
+          max: { t: "Modo Zenkai Gráficos Máximos", d: "Configura tu equipo para activar la mayor calidad gráfica segura." },
+          base: { t: "Modo Zenkai Ultra FPS (Base)", d: "Configuración extrema enfocada en FPS para equipos de bajos recursos." }
+        }
+      },
+      en: {
+        vibOn: "Vibrant Visuals: Active", vibOff: "Vibrant Visuals: Inactive",
+        vanOn: "🟩 Vanilla: ON", vanOff: "🟩 Vanilla: OFF",
+        langBtn: "🌐 EN", soundOn: "🔊 Sound: ON", soundOff: "🔇 Sound: OFF",
+        thanksLbl: "⭐ Special Thanks",
+        thanksList: [
+          "👑 <strong>OptiZenkai Creator</strong> — Project developer",
+          "💎 <strong>Open Slot (Your Channel or Server)</strong> — Official sponsor",
+          "🔥 <strong>Bedrock Community</strong> — FPS testing & feedback",
+          "🚀 <strong>Support the Project</strong> — Feature on the top banner"
+        ],
+        spBadge: "📢 Sponsor",
+        spTitle: "Silent Sponsor Slot",
+        spSub: "Your server or channel here • Click for info",
+        spAlert: "📢 Want to feature your Minecraft Bedrock server, channel, or pack here and on the Credits bar? Contact us on the official OptiZenkai Discord.",
+        heroT: "Choose Your OptiZenkai Power Mode", heroS: "Enter a section, set your PC or phone specs, and download your exact build.",
+        cKaiokenT: "Zenkai Kaioken", cKaiokenD: "Full balance between high FPS and Vibrant Visuals with zero input lag.", cKaiokenB: "Enter Kaioken →",
+        cSharpT: "Zenkai Sharpness (TAAU)", cSharpD: "High TAAU reconstruction (65% to 85%) to eliminate blurry edges.", cSharpB: "Enter Sharpness TAAU →",
+        cHorizonT: "Zenkai Horizon (Chunks)", cHorizonD: "Peak performance with extended view distance (12 to 24 chunks).", cHorizonB: "Enter Horizon →",
+        cMaxT: "Zenkai Max Graphics", cMaxD: "Push the safe graphics ceiling for your Gaming PC or phone.", cMaxB: "Enter Max Graphics →",
+        cBaseT: "Zenkai Ultra FPS (Base)", cBaseD: "Extreme performance rescue for low-end devices or 4 GB RAM.", cBaseB: "Enter Ultra FPS →",
+        back: "← Back to all modes",
+        lblDev: "1. Your Device", optAndroid: "Phone / Tablet (Android)", optLaptop: "Laptop / Integrated GPU", optPc: "Gaming PC / Dedicated GPU",
+        lblRam: "2. RAM Memory", optRam4: "4 GB RAM or less", optRam8: "6 GB - 8 GB RAM", optRam16: "12 GB - 16 GB+ RAM",
+        lblCpu: "3. Processor", optCpuBaja: "Low-End (Helio / Celeron)", optCpuMedia: "Mid-Range (Snapdragon 700 / Core i5 / Ryzen 5)", optCpuAlta: "High-End (Snapdragon 8 / Core i7-i9 / Ryzen 7)",
+        lblVer: "4. Minecraft Version", optVer26: "Bedrock 26.x (Latest)", optVer21: "Bedrock 1.21.x (Legacy)",
+        edLigera: "Lite Edition (4GB / Low-End)", edMedia: "Balanced Edition (Mid-Range)", edPotente: "Power Edition (16GB+ / High-End)",
+        verWord: "Version", fpsUnlim: "Unlimited", dlBtn: "⬇ Download",
+        guiaT26: "📋 Quick Guide (Minecraft 26.x — Close the game before pasting)",
+        guiaT21: "📋 Quick Guide (Minecraft 1.21.x — Close the game before pasting)",
+        guiaAndroid: "📱 Android: Rename the downloaded file to options.txt and paste it (using ZArchiver) into Android/data/com.mojang.minecraftpe/files/games/com.mojang/minecraftpe/.",
+        guiaPC26: "💻 PC (Windows 26.x): Press Win + R, open %appdata%\\Minecraft Bedrock\\Users\\ (open your numbered folder) \\games\\com.mojang\\minecraftpe\\ and replace options.txt.",
+        guiaPC21: "💻 PC (Windows 1.21.x): Press Win + R, open %localappdata%\\Packages\\Microsoft.MinecraftUWP_8wekyb3d8bbwe\\LocalState\\games\\com.mojang\\minecraftpe\\ and replace options.txt.",
+        commT: "💬 Community Comments & Reports", phNombre: "Your Name / Gamertag", phEquipo: "Your Phone or PC & Mode Used", phMsg: "Write your comment or suggestion...", btnPub: "Post Comment",
+        modos: {
+          kaioken: { t: "Zenkai Kaioken Mode", d: "Select your hardware to generate the Kaioken optimized file." },
+          sharp: { t: "Zenkai Sharpness (TAAU) Mode", d: "Tune TAAU sharpness for your rig to keep clarity without losing FPS." },
+          horizon: { t: "Zenkai Horizon Mode", d: "Configure your rig to unlock the maximum safe chunk distance." },
+          max: { t: "Zenkai Max Graphics Mode", d: "Configure your rig to enable the highest safe visual quality." },
+          base: { t: "Zenkai Ultra FPS (Base) Mode", d: "Extreme FPS-focused setup for low-end devices." }
+        }
+      },
+      zh: {
+        vibOn: "Vibrant Visuals: 开启", vibOff: "Vibrant Visuals: 关闭",
+        vanOn: "🟩 原版字体: 开", vanOff: "🟩 原版字体: 关",
+        langBtn: "🌐 中文", soundOn: "🔊 音效: 开", soundOff: "🔇 音效: 关",
+        thanksLbl: "⭐ 特别鸣谢",
+        thanksList: [
+          "👑 <strong>OptiZenkai 创始人</strong> — 项目开发者",
+          "💎 <strong>虚位以待 (你的频道或服务器)</strong> — 官方赞助商",
+          "🔥 <strong>基岩版玩家社区</strong> — 帧率测试与反馈",
+          "🚀 <strong>支持本项目</strong> — 登上顶部鸣谢横幅"
+        ],
+        spBadge: "📢 赞助展示",
+        spTitle: "静音赞助展示位",
+        spSub: "推广你的服务器或频道 • 点击了解详情",
+        spAlert: "📢 想在这里展示你的我的世界基岩版服务器、视频频道或材质包，并登上顶部特别鸣谢横幅吗？欢迎通过 OptiZenkai 官方 Discord 联系我们。",
+        heroT: "选择你的 OptiZenkai 能量模式", heroS: "进入对应专区，选择你的电脑或手机配置，下载专属优化版本。",
+        cKaiokenT: "界王拳模式 (Kaioken)", cKaiokenD: "高帧率与鲜艳画质的完美平衡，零输入延迟。", cKaiokenB: "进入界王拳模式 →",
+        cSharpT: "极致锐度 (TAAU)", cSharpD: "高比例 TAAU 重建 (65% 至 85%)，彻底消除画面边缘模糊。", cSharpB: "进入锐度模式 →",
+        cHorizonT: "地平线视距 (Horizon)", cHorizonD: "兼顾极致流畅度与超远区块视距 (12 至 24 区块)。", cHorizonB: "进入地平线模式 →",
+        cMaxT: "极限画质 (Max Graphics)", cMaxD: "释放游戏电脑或旗舰手机的安全画质上限。", cMaxB: "进入极限画质 →",
+        cBaseT: "极限帧率 (Ultra FPS)", cBaseD: "专为低配设备或 4GB 内存打造的极限性能拯救方案。", cBaseB: "进入极限帧率 →",
+        back: "← 返回所有模式",
+        lblDev: "1. 你的设备", optAndroid: "手机 / 平板 (Android)", optLaptop: "轻薄本 / 核显电脑", optPc: "游戏电脑 / 独立显卡",
+        lblRam: "2. 运行内存 (RAM)", optRam4: "4 GB 内存及以下", optRam8: "6 GB - 8 GB 内存", optRam16: "12 GB - 16 GB+ 内存",
+        lblCpu: "3. 处理器", optCpuBaja: "入门级 (Helio / 赛扬)", optCpuMedia: "中端级 (骁龙 700 / 酷睿 i5 / 锐龙 5)", optCpuAlta: "旗舰级 (骁龙 8 / 酷睿 i7-i9 / 锐龙 7)",
+        lblVer: "4. 游戏版本", optVer26: "基岩版 26.x (最新版)", optVer21: "基岩版 1.21.x (经典版)",
+        edLigera: "轻量版 (4GB / 入门配置)", edMedia: "均衡版 (主流配置)", edPotente: "旗舰版 (16GB+ / 高端配置)",
+        verWord: "当前版本", fpsUnlim: "无上限", dlBtn: "⬇ 下载",
+        guiaT26: "📋 快速安装指南 (Minecraft 26.x — 替换前请先关闭游戏)",
+        guiaT21: "📋 快速安装指南 (Minecraft 1.21.x — 替换前请先关闭游戏)",
+        guiaAndroid: "📱 安卓手机：将下载的文件重命名为 options.txt，并使用 ZArchiver 复制到 Android/data/com.mojang.minecraftpe/files/games/com.mojang/minecraftpe/。",
+        guiaPC26: "💻 电脑 (Windows 26.x)：按 Win + R，打开 %appdata%\\Minecraft Bedrock\\Users\\ (进入数字文件夹) \\games\\com.mojang\\minecraftpe\\ 并替换 options.txt。",
+        guiaPC21: "💻 电脑 (Windows 1.21.x)：按 Win + R，打开 %localappdata%\\Packages\\Microsoft.MinecraftUWP_8wekyb3d8bbwe\\LocalState\\games\\com.mojang\\minecraftpe\\ 并替换 options.txt。",
+        commT: "💬 玩家社区反馈与评测", phNombre: "你的昵称 / 游戏ID", phEquipo: "你的设备型号及使用的模式", phMsg: "写下你的反馈或优化建议...", btnPub: "发布评论",
+        modos: {
+          kaioken: { t: "界王拳模式专区", d: "选择你的设备配置以生成专属界王拳优化文件。" },
+          sharp: { t: "极致锐度 (TAAU) 专区", d: "根据设备校准 TAAU 锐化度，兼顾清晰与流畅。" },
+          horizon: { t: "地平线视距 (Horizon) 专区", d: "调整硬件参数以解锁最大区块渲染距离。" },
+          max: { t: "极限画质专区", d: "配置硬件参数以开启安全范围内的最高画质。" },
+          base: { t: "极限帧率 (Base) 专区", d: "专为低配置设备定制的极限帧率提升方案。" }
+        }
+      }
+    };
+
+    function renderAgradecimientos() {
+      const t = textos[idiomaActual];
+      const lbl = document.getElementById('thanks-lbl');
+      const track = document.getElementById('thanks-track');
+      if (lbl) lbl.textContent = t.thanksLbl;
+      if (track && t.thanksList) {
+        const itemsHtml = t.thanksList.map(function(txt) {
+          return `<span class="thanks-item">${txt}</span>`;
+        }).join('');
+        track.innerHTML = itemsHtml + itemsHtml;
+      }
+      const spBadge = document.getElementById('sp-badge');
+      const spTitle = document.getElementById('sp-title');
+      const spSub = document.getElementById('sp-sub');
+      if (spBadge) spBadge.textContent = t.spBadge;
+      if (spTitle) spTitle.textContent = t.spTitle;
+      if (spSub) spSub.textContent = t.spSub;
+    }
+
+    function aplicarIdioma() {
+      const t = textos[idiomaActual];
+      document.documentElement.lang = idiomaActual;
+      document.getElementById('vibrant-txt').textContent = vibrantActivo ? t.vibOn : t.vibOff;
+      document.getElementById('btn-vanilla').textContent = vanillaActivo ? t.vanOn : t.vanOff;
+      document.getElementById('btn-idioma').textContent = t.langBtn;
+      document.getElementById('btn-sonido').textContent = sonidoActivo ? t.soundOn : t.soundOff;
+
+      renderAgradecimientos();
+
+      document.getElementById('hero-titulo').textContent = t.heroT;
+      document.getElementById('hero-sub').textContent = t.heroS;
+
+      document.getElementById('card-kaioken-t').textContent = t.cKaiokenT;
+      document.getElementById('card-kaioken-d').textContent = t.cKaiokenD;
+      document.getElementById('card-kaioken-b').textContent = t.cKaiokenB;
+
+      document.getElementById('card-sharp-t').textContent = t.cSharpT;
+      document.getElementById('card-sharp-d').textContent = t.cSharpD;
+      document.getElementById('card-sharp-b').textContent = t.cSharpB;
+
+      document.getElementById('card-horizon-t').textContent = t.cHorizonT;
+      document.getElementById('card-horizon-d').textContent = t.cHorizonD;
+      document.getElementById('card-horizon-b').textContent = t.cHorizonB;
+
+      document.getElementById('card-max-t').textContent = t.cMaxT;
+      document.getElementById('card-max-d').textContent = t.cMaxD;
+      document.getElementById('card-max-b').textContent = t.cMaxB;
+
+      document.getElementById('card-base-t').textContent = t.cBaseT;
+      document.getElementById('card-base-d').textContent = t.cBaseD;
+      document.getElementById('card-base-b').textContent = t.cBaseB;
+
+      document.getElementById('btn-volver').textContent = t.back;
+      document.getElementById('lbl-dev').textContent = t.lblDev;
+      document.getElementById('opt-dev-android').textContent = t.optAndroid;
+      document.getElementById('opt-dev-laptop').textContent = t.optLaptop;
+      document.getElementById('opt-dev-pcgamer').textContent = t.optPc;
+
+      document.getElementById('lbl-ram').textContent = t.lblRam;
+      document.getElementById('opt-ram-4').textContent = t.optRam4;
+      document.getElementById('opt-ram-8').textContent = t.optRam8;
+      document.getElementById('opt-ram-16').textContent = t.optRam16;
+
+      document.getElementById('lbl-cpu').textContent = t.lblCpu;
+      document.getElementById('opt-cpu-baja').textContent = t.optCpuBaja;
+      document.getElementById('opt-cpu-media').textContent = t.optCpuMedia;
+      document.getElementById('opt-cpu-alta').textContent = t.optCpuAlta;
+
+      document.getElementById('lbl-ver').textContent = t.lblVer;
+      document.getElementById('opt-ver-26').textContent = t.optVer26;
+      document.getElementById('opt-ver-21').textContent = t.optVer21;
+
+      document.getElementById('comm-titulo').textContent = t.commT;
+      document.getElementById('nombre').placeholder = t.phNombre;
+      document.getElementById('equipo').placeholder = t.phEquipo;
+      document.getElementById('mensaje').placeholder = t.phMsg;
+      document.getElementById('btn-publicar').textContent = t.btnPub;
+
+      if (modoActual !== 'inicio' && t.modos[modoActual]) {
+        document.getElementById('modo-titulo').textContent = t.modos[modoActual].t;
+        document.getElementById('modo-descripcion').textContent = t.modos[modoActual].d;
+        calcularVersion(false);
+      }
+    }
+
+    function toggleVibrant() {
+      vibrantActivo = !vibrantActivo;
+      const btn = document.getElementById('btn-vibrant');
+      const orb = document.getElementById('vibrant-orb');
+      const txt = document.getElementById('vibrant-txt');
+      const t = textos[idiomaActual];
+
+      btn.classList.toggle('vibrant-active', vibrantActivo);
+      orb.classList.toggle('off', !vibrantActivo);
+      txt.textContent = vibrantActivo ? t.vibOn : t.vibOff;
+
+      tocarSonido(vibrantActivo ? 460 : 320, vibrantActivo ? 780 : 210, 'triangle', 0.2, 'duro', modoActual === 'horizon');
+      if (modoActual !== 'inicio') calcularVersion(false);
+    }
+
+    function toggleVanilla() {
+      vanillaActivo = !vanillaActivo;
+      document.body.classList.toggle('vanilla-mode', vanillaActivo);
+      const btn = document.getElementById('btn-vanilla');
+      btn.classList.toggle('vanilla-active', vanillaActivo);
+      const t = textos[idiomaActual];
+      btn.textContent = vanillaActivo ? t.vanOn : t.vanOff;
+      tocarSonido(vanillaActivo ? 340 : 480, vanillaActivo ? 620 : 320, 'square', 0.16, 'duro', modoActual === 'horizon');
+    }
+
+    function cambiarIdioma() {
+      const orden = ['es', 'en', 'zh'];
+      idiomaActual = orden[(orden.indexOf(idiomaActual) + 1) % orden.length];
+      tocarSonido(560, 820, 'sine', 0.14, 'suave', modoActual === 'horizon');
+      aplicarIdioma();
+    }
+
+    function toggleSonido() {
+      sonidoActivo = !sonidoActivo;
+      const t = textos[idiomaActual];
+      document.getElementById('btn-sonido').textContent = sonidoActivo ? t.soundOn : t.soundOff;
+      if (sonidoActivo) tocarSonido(520, 840, 'sine', 0.14, 'suave', modoActual === 'horizon');
+    }
+    const BASE_OPTIONS_TXT = `mp_username:
+game_difficulty_new:1
+game_thirdperson:0
+ctrl_interactionModel:0
+ctrl_restoreInteractionModelToClassic:0
+gfx_alwayshighlighthoveringboxincrosshair:1
+gfx_showActionButton:1
+gfx_showBlockSelectButton:0
+gfx_showToggleCameraPerspectiveButton:0
+ctrl_sprintonmovement:0
+ctrl_moveStickVisible:1
+gfx_thumbstickopacity:0.5
+ctrl_defaultMoveStickVisible:1
+ctrl_creativeDelayedBlockBreaking:1
+ctrl_top_button_scale:0
+gfx_wysiwygX:0.5
+gfx_wysiwygY:0.5
+gfx_wysiwygScale:1
+ctrl_enableNewTouchControlSchemes:1
+mp_server_visible:1
+mp_xboxlive_visible:1
+mp_nex_visible:1
+mp_psn_visible:1
+game_language:
+game_skintypefull:c18e65aa-7b21-4637-9b63-8ad63622ef01_Steve
+game_haseverloggedintoxbl:1
+game_haschosennottosignintoxbl:0
+game_hasshownsocialdrawer:1
+dvce_filestoragelocation:2
+ctrl_islefthanded:0
+ctrl_joystickVisibility:0
+ctrl_staticJoystick:1
+ctrl_usetouchjoypad:0
+ctrl_swapjumpandsneak:0
+gfx_viewdistance:80
+gfx_particleviewdistance:0
+gfx_viewbobbing:0
+gfx_damagebobbing:1
+gfx_transparentleaves:1
+gfx_smoothlighting:1
+gfx_fancyskies:1
+gfx_field_of_view:110
+gfx_msaa:2
+gfx_texel_aa_2:0
+gfx_gamma:0.5
+gfx_multithreaded_renderer:1
+gfx_vsync:0
+dev_file_watcher:1
+gfx_max_framerate:0
+gfx_max_framerate_advanced:0
+gfx_fullscreen:1
+show_advanced_video_settings:0
+gfx_guiscale_offset:0
+gfx_splitscreen_guiscale_offset:0
+gfx_safe_zone_x:1
+gfx_safe_zone_y:1
+gfx_safe_zone_all:1
+gfx_safe_zone_pos_x:0
+gfx_safe_zone_pos_y:0
+gfx_ui_profile:1
+audio_main:1
+audio_sound:1
+audio_music:1
+audio_ambient:1
+audio_block:1
+audio_hostile:1
+audio_neutral:1
+audio_record:1
+audio_player:1
+audio_weather:1
+audio_texttospeech:1
+store_has_purchased_coins:0
+switch_coin_debug:0
+manuallyTrackedAchievements:
+startup_statistics:0
+dev_debug_hud:0
+old_game_version_major:0
+old_game_version_minor:0
+old_game_version_patch:0
+old_game_version_revision:0
+old_game_version_beta:0
+fail_realms_purchase_fulfillment:0
+realms_show_friend_invites_only:0
+number_of_owned_realms:0
+number_of_friends_realms:0
+realms_view_upsell_screen_count:3
+MultipleSwitchRealms:0
+realms_switch_reconciliation:0
+realms_switch_test_offers:0
+shown_ratings_prompt:0
+save_and_quit_count:43
+show_worlds_trial_button:1
+allow_cellular_data:0
+online_audio_enabled:1
+auto_update_mode:1
+auto_update_enabled:1
+websockets_enabled:0
+websocket_encryption:1
+text_to_speech_discovered:0
+monitor_platform_text_to_speech:1
+enable_gameplay_subtitles:0
+hide_own_gameplay_subtitles:0
+hide_ambient_gameplay_subtitles:0
+subtitle_duration:1500
+subtitle_position:0
+chat_text_to_speech:0
+ui_text_to_speech:0
+open_chat_message:0
+ctrl_sensitivity2_mouse:0.43
+ctrl_sensitivity2_touch:0.5
+ctrl_sensitivity2_gamepad:0.5
+ctrl_sensitivity2_gamepadandmouse:0.5
+ctrl_smoothrotationspeed:0.1
+ctrl_invertmouse_mouse:0
+ctrl_invertmouse_touch:0
+ctrl_invertmouse_gamepad:0
+ctrl_invertmouse_gamepadandmouse:0
+ctrl_autojump_mouse:0
+ctrl_autojump_touch:0
+ctrl_autojump_gamepad:0
+ctrl_autojump_gamepadandmouse:0
+ctrl_fullkeyboardgameplay:0
+feedback_destroy_vibration_mouse:1
+feedback_destroy_vibration_touch:1
+feedback_destroy_vibration_gamepad:1
+feedback_destroy_vibration_gamepadandmouse:1
+feedback_split_vibration_mouse:1
+feedback_split_vibration_touch:1
+feedback_split_vibration_gamepad:1
+feedback_split_vibration_gamepadandmouse:1
+gfx_toggleclouds:1
+ctrl_togglecrouch_mouse:0
+ctrl_togglecrouch_touch:1
+ctrl_togglecrouch_gamepad:0
+ctrl_togglecrouch_gamepadandmouse:0
+ctrl_sneak:0
+crossplatform_toggle:1
+last_xuid:2535429279073093
+gfx_hidepaperdoll:1
+gfx_hide_tooltips_mouse:0
+gfx_hide_tooltips_touch:0
+gfx_hide_tooltips_gamepad:0
+gfx_hide_tooltips_gamepadandmouse:0
+show_learning_Prompts:0
+show_control_tips:0
+show_control_tips_overridden:0
+gfx_classic_box_selection:1
+gfx_splitscreen:0
+gfx_hidehud:0
+gfx_hidehand:0
+gfx_ingame_player_names:1
+gfx_splitscreen_ingame_player_names:1
+gfx_interface_opacity:1
+gfx_splitscreen_interface_opacity:1
+gfx_hud_text_background_opacity:0.6
+gfx_actionbar_text_background_opacity:0.6
+gfx_chat_background_opacity:0.7
+game_ackautosave:0
+gfx_showautosaveicon:0
+gfx_has_set_safe_zone:0
+gfx_field_of_view_toggle:1
+gfx_gamepad_cursor:0
+gamma_calibration:1.5
+ctrl_hotbarOnlyTouch:0
+gfx_gamepad_cursor_sensitivity:1
+realms_sunset_tier:6
+has_shown_being_sunset_notice:0
+has_shown_sunset_notice:0
+game_shownplatformnetworkconnect:0
+screen_animations:1
+panorama_scroll_speed:1
+ctrl_swap_gamepad_ab_buttons_mouse:0
+ctrl_swap_gamepad_ab_buttons_touch:0
+ctrl_swap_gamepad_ab_buttons_gamepad:0
+ctrl_swap_gamepad_ab_buttons_gamepadandmouse:0
+ctrl_swap_gamepad_xy_buttons_mouse:0
+ctrl_swap_gamepad_xy_buttons_touch:0
+ctrl_swap_gamepad_xy_buttons_gamepad:0
+ctrl_swap_gamepad_xy_buttons_gamepadandmouse:0
+ctrl_clear_hotbar:0
+gfx_bubble_particles:1
+game_shownplatformpremiumupsell:0
+chat_color_code:§f
+chat_font_size:12
+chat_line_spacing:1
+chat_mentions_color_code:§e
+chat_typeface:0
+content_log_file:0
+content_log_gui:0
+content_log_gui_level:2
+content_log_gui_show_on_errors:1
+game_tips_enabled:1
+game_tips_enabled_for_debug:0
+pause_feature_enabled:1
+game_tips_animation_enabled:1
+iap_owning_account:
+last_minecraft_id:E4ACE21CDBBA25C1
+last_title_account_id:94FE84337081C6B
+show_camera_tip_times_remain:0
+show_movement_tip_times_remain:0
+show_flying_tip_times_remain:0
+show_fly_up_tip_times_remain:0
+show_fly_down_tip_times_remain:0
+show_stop_flying_tip_times_remain:0
+show_jump_tip_times_remain:0
+show_swim_tip_times_remain:0
+show_break_block_tip_times_remain:0
+show_place_block_tip_times_remain:0
+show_open_inventory_tip_times_remain:0
+show_sneak_tip_times_remain:0
+show_stop_sneaking_tip_times_remain:3
+show_place_crafting_table_tip_times_remain:0
+show_use_crafting_table_tip_times_remain:0
+show_hotbar_scrolling_tip_times_remain:0
+show_chat_tip_times_remain:3
+show_emote_tip_times_remain:0
+day_one_experience_completed:1
+is_legacy_player:1
+toast_notification_duration:0
+chat_message_duration:1
+dev_enable_texture_hot_reloader:0
+playfab_commerce_enabled:0
+do_not_show_multiplayer_online_safety_warning:1
+only_show_trusted_skins:1
+filter_profanity:1
+camera_shake:1
+hide_endflash:0
+enable_dithering_blocks:1
+enable_dithering_mobs:1
+gfx_gui_accessibility_scaling:0
+raytracing_viewdistance:3
+deferred_viewdistance:8
+upscaling_percentage:50
+upscaling_mode:0
+gfx_upscaling:1
+target_resolution:1
+ctrl_spyglassdamp_mouse:0.5
+ctrl_spyglassdamp_touch:0.5
+ctrl_spyglassdamp_gamepad:0.5
+ctrl_spyglassdamp_gamepadandmouse:0.5
+ctrl_dwellbeforedragtime:180
+ctrl_stacksplittingtriggertime:525
+show_render_distance_warning_modal:0
+dev_marketplace_rotation_speed_multiplier:0
+dev_marketplace_toggle_all_skins_rotate:0
+has_shown_storage_location_warning:0
+game_event_retention_ticks:0
+deep_dark_debug_render:0
+copy_coordinate_ui:0
+serverbound_client_diagnostics_enabled:0
+script_debugger_auto_attach:0
+script_debugger_auto_attach_timeout:0
+script_debugger_attach_mode:1
+script_debugger_host:localhost
+script_debugger_port:19144
+script_debugger_passcode:
+script_debugger_passcode_required:0
+script_watchdog_slow_warning:0
+script_watchdog_spike_warning:0
+script_watchdog_slow_threshold:10
+script_watchdog_spike_threshold:100
+script_watchdog_hang_threshold:10
+device_info_memory_tier_override:3
+device_info_use_memory_tier_override:0
+debug_text_filtering_delay_sec_override:0
+debug_text_filtering_use_delay_sec_override:0
+darkness_effect_modifier:1
+screen_distortion:1
+glint_strength:0.75
+glint_speed:0.5
+touch_control_selection_screen:1
+enable_braze:0
+gfx_resizableui:0
+gfx_hotbarScale:1
+gfx_moveStickX:0.15
+gfx_moveStickY:0.55
+gfx_moveStickScale:1
+gfx_altStickX:0.79
+gfx_altStickY:0.85
+gfx_altStickScale:1
+gfx_touchButton1X:0.925
+gfx_touchButton1Y:0.4
+gfx_touchButton1Scale:1
+gfx_touchButton1Opacity:0.5
+gfx_touchButton2X:0.825
+gfx_touchButton2Y:0.5
+gfx_touchButton2Scale:1
+gfx_touchButton2Opacity:0.5
+gfx_touchButton3X:0.925
+gfx_touchButton3Y:0.6
+gfx_touchButton3Scale:1
+gfx_touchButton3Opacity:0.5
+gfx_touchButton4X:0.825
+gfx_touchButton4Y:0.7
+gfx_touchButton4Scale:1
+gfx_touchButton4Opacity:0.5
+gfx_touchButton5X:0.925
+gfx_touchButton5Y:0.8
+gfx_touchButton5Scale:1
+gfx_touchButton5Opacity:0.5
+gfx_touchButton6X:0.266
+gfx_touchButton6Y:0.8
+gfx_touchButton6Scale:1
+gfx_touchButton6Opacity:0.5
+gfx_touchButton7X:0.825
+gfx_touchButton7Y:0.293
+gfx_touchButton7Scale:1
+gfx_touchButton7Opacity:0.15
+gfx_touchDpadX:0.12
+gfx_touchDpadY:0.75
+gfx_touchDpadScale:1.2
+gfx_touchDpadOpacity:0.5
+gfx_classicButton1X:0.9
+gfx_classicButton1Y:0.75
+gfx_classicButton1Scale:1.2
+gfx_classicButton1Opacity:0.5
+gfx_classicButton2X:0.9
+gfx_classicButton2Y:0.75
+gfx_classicButton2Scale:1.2
+gfx_classicButton2Opacity:0.5
+gfx_classicButton3X:0.9
+gfx_classicButton3Y:0.89
+gfx_classicButton3Scale:1.2
+gfx_classicButton3Opacity:0.5
+gfx_classicButton4X:0.75
+gfx_classicButton4Y:0.75
+gfx_classicButton4Scale:1.2
+gfx_classicButton4Opacity:0.5
+gfx_classicButton5X:0.9
+gfx_classicButton5Y:0.5016
+gfx_classicButton5Scale:1.2
+gfx_classicButton5Opacity:0.5
+realmsplus_lastshowngoogleholddate:1970-01-01T00:00:00Z
+ctrl_resetOnStart:0
+gpu_validation_enabled:0
+gpu_validation_verbose:0
+gpu_validation_outputmanager_enabled:0
+gpu_validation_disable_errorsupress:0
+load_renderdocdll:0
+graphics_mode:2
+graphics_api:0
+graphics_quality_preset_mode:2
+shadow_quality:3
+cloud_quality:0
+lighting_mixed_res_enabled:0
+block_light_quality:0
+volumetric_fog_quality:4
+reflections_quality:4
+bloom_strength:1
+bloom_custom_strength:1
+do_not_show_multiplayer_ip_safety_warning:0
+do_not_show_worlds_without_entitlement_warning:0
+do_not_show_mario_mashup_warning:0
+do_not_show_unavailable_dependencies_beta_warning:0
+do_not_show_old_worlds_warning:1
+do_not_hardcore_mode_warning:0
+DO_NOT_SHOW_PARTY_TOO_LARGE_WARNING:0
+DO_NOT_SHOW_PARTY_MEMBERS_NO_ACCESS_CANT_INVITE_WARNING:0
+DO_NOT_SHOW_PARTY_MEMBERS_NO_ACCESS_INVITE_WARNING:0
+DO_NOT_SHOW_PARTIES_NOT_SUPPORTED_WARNING:0
+DO_NOT_SHOW_NON_PUBLIC_SERVER_WARNING_THIS_JOIN:0
+do_not_show_experimental_worlds_warning:[""]
+do_not_show_using_external_storage_warning:0
+do_not_show_hidden_local_worlds_warning:0
+do_not_show_hidden_alternative_storage_worlds_warning:0
+do_not_show_alternative_storage_has_worlds:0
+do_not_show_addon_stacking_warning:0
+do_not_show_slow_connection_warning:0
+do_not_show_realms_moderation_deletion_warning:0
+do_not_show_realms_region_ping_warning:0
+do_not_show_copy_or_report_messages_selection_ftue:0
+do_not_show_friends_list_ftue:0
+do_not_show_party_tab_ftue:0
+do_not_show_realms_learn_more:0
+do_not_show_storage_low_warning:0
+oreui_entry_flow_last_known_state:1
+emoteChat:1
+loading_tips_index:12
+nether_reached:0
+has_dismissed_new_player_flow:1
+ctrl_improvedInputResponse:0
+app_launched_count:40
+gfx_debug_trace:0
+xbl_use_remote_connect:0
+worlds_friends_servers_SISU_third_session:0
+show_free_preview_realm_available_new_icon:1
+ecomode_toggle:1
+playScreenWorldLayoutMode:0
+do_not_show_manage_showcase_clear_warning:0
+do_not_show_manage_showcase_replace_warning:0
+do_not_show_not_following_party_warning:0
+new_player_flow_v3_abc_test_group:3
+new_player_path_tutorial_mode_ab_test_group:0
+partyInviteReceivedFilter:0
+partyPrivacy:1
+partyInviteSendPrivileges:0
+frame_pacing_enabled:0
+options_version_major:1
+options_version_minor:26
+options_version_patch:71
+options_version_revision:1
+graphics_mode_switch:0
+gfx_texture_streaming:1
+command_macro_command_0:
+command_macro_command_1:
+command_macro_command_2:
+command_macro_command_3:
+command_macro_command_4:
+command_macro_command_5:
+command_macro_command_6:
+command_macro_command_7:
+command_macro_command_8:
+command_macro_command_9:
+editor_collect_network_metrics:1
+pause_menu_on_focus_lost:1
+do_not_show_skin_missing_mario_mashup_warning:0
+chat_show_global_channel:1
+chat_show_party_channel:1
+chat_show_world_channel:1
+joyconMouse_handSelect:0
+controllerMouse_custom_cursor_sensitivity:1
+gamepadMappingVersion:1
+ctrl_type_0_key.jump:1
+ctrl_type_0_key.drop:6
+ctrl_type_0_key.attack:-99
+ctrl_type_0_key.use:-100
+ctrl_type_0_key.swapOffhand:3
+ctrl_type_0_key.inventory:4
+ctrl_type_0_key.cycleItemLeft:11
+ctrl_type_0_key.cycleItemRight:12
+ctrl_type_0_key.togglePerspective:5
+ctrl_type_0_key.sneak:2
+ctrl_type_0_key.sprint:9
+ctrl_type_0_key.flyUpSlow:0
+ctrl_type_0_key.flyDownSlow:10
+ctrl_type_0_key.emote:7
+ctrl_type_0_key.socialdrawermobeffectsandinteractwithtoast:13
+ctrl_type_0_key.chat:8
+ctrl_type_0_key.left:18
+ctrl_type_0_key.right:17
+ctrl_type_0_key.back:16
+ctrl_type_0_key.forward:19
+ctrl_type_0_key.pickItem:0
+ctrl_type_0_key.describeBlock:0
+ctrl_type_1_key.jump:1
+ctrl_type_1_key.drop:6
+ctrl_type_1_key.attack:-99
+ctrl_type_1_key.use:-100
+ctrl_type_1_key.swapOffhand:3
+ctrl_type_1_key.inventory:4
+ctrl_type_1_key.cycleItemLeft:11
+ctrl_type_1_key.cycleItemRight:12
+ctrl_type_1_key.togglePerspective:5
+ctrl_type_1_key.sneak:2
+ctrl_type_1_key.sprint:9
+ctrl_type_1_key.flyUpSlow:0
+ctrl_type_1_key.flyDownSlow:10
+ctrl_type_1_key.emote:7
+ctrl_type_1_key.socialdrawermobeffectsandinteractwithtoast:13
+ctrl_type_1_key.chat:8
+ctrl_type_1_key.left:18
+ctrl_type_1_key.right:17
+ctrl_type_1_key.back:16
+ctrl_type_1_key.forward:19
+ctrl_type_1_key.pickItem:0
+ctrl_type_1_key.describeBlock:0
+keyboard_type_0_key.attack:-99
+keyboard_type_0_key.pickItem:-97
+keyboard_type_0_key.use:-98
+keyboard_type_0_key.drop:81
+keyboard_type_0_key.swapOffhand:70
+keyboard_type_0_key.hotbar.1:49
+keyboard_type_0_key.hotbar.2:50
+keyboard_type_0_key.hotbar.3:51
+keyboard_type_0_key.hotbar.4:52
+keyboard_type_0_key.hotbar.5:53
+keyboard_type_0_key.hotbar.6:54
+keyboard_type_0_key.hotbar.7:55
+keyboard_type_0_key.hotbar.8:56
+keyboard_type_0_key.hotbar.9:57
+keyboard_type_0_key.inventory:69
+keyboard_type_0_key.togglePerspective:116
+keyboard_type_0_key.jump:32
+keyboard_type_0_key.sneak:16
+keyboard_type_0_key.sprint:17
+keyboard_type_0_key.left:65
+keyboard_type_0_key.right:68
+keyboard_type_0_key.back:83
+keyboard_type_0_key.forward:87
+keyboard_type_0_key.mobEffects:90
+keyboard_type_0_key.chat:84,13
+keyboard_type_0_key.command:191
+keyboard_type_0_key.copyCoordinates:67
+keyboard_type_0_key.copyFacingCoordinates:88
+keyboard_type_0_key.emote:66
+keyboard_type_0_key.describeBlock:0
+keyboard_type_0_key.screenshot:113
+keyboard_type_0_key.socialDrawer:115
+keyboard_type_0_key.menuTabLeft:219
+keyboard_type_0_key.menuTabRight:221
+keyboard_type_0_key.menuCancel:-95
+keyboard_type_0_key.interactwithtoast:78
+keyboard_type_0_key.closeCustomScreens:0
+keyboard_type_0_key.commandmacro.0:0
+keyboard_type_0_key.commandmacro.1:0
+keyboard_type_0_key.commandmacro.2:0
+keyboard_type_0_key.commandmacro.3:0
+keyboard_type_0_key.commandmacro.4:0
+keyboard_type_0_key.commandmacro.5:0
+keyboard_type_0_key.commandmacro.6:0
+keyboard_type_0_key.commandmacro.7:0
+keyboard_type_0_key.commandmacro.8:0
+keyboard_type_0_key.commandmacro.9:0
+keyboard_type_1_key.lookUpSlight:109
+keyboard_type_1_key.lookDownSlight:107
+keyboard_type_1_key.lookUpRight:105
+keyboard_type_1_key.lookUp:104
+keyboard_type_1_key.lookUpLeft:103
+keyboard_type_1_key.lookRight:102
+keyboard_type_1_key.lookCenter:101,35,220
+keyboard_type_1_key.lookLeft:100
+keyboard_type_1_key.lookDownRight:99
+keyboard_type_1_key.lookDown:98
+keyboard_type_1_key.lookDownLeft:97
+keyboard_type_1_key.lookUpSmooth:38
+keyboard_type_1_key.lookDownSmooth:40
+keyboard_type_1_key.lookLeftSmooth:37
+keyboard_type_1_key.lookRightSmooth:39
+keyboard_type_1_key.cycleItemLeft:33
+keyboard_type_1_key.cycleItemRight:34
+keyboard_type_1_key.interactwithtoast:78
+keyboard_type_1_key.attack:81
+keyboard_type_1_key.pickItem:88
+keyboard_type_1_key.use:69
+keyboard_type_1_key.drop:90
+keyboard_type_1_key.swapOffhand:70
+keyboard_type_1_key.hotbar.1:49
+keyboard_type_1_key.hotbar.2:50
+keyboard_type_1_key.hotbar.3:51
+keyboard_type_1_key.hotbar.4:52
+keyboard_type_1_key.hotbar.5:53
+keyboard_type_1_key.hotbar.6:54
+keyboard_type_1_key.hotbar.7:55
+keyboard_type_1_key.hotbar.8:56
+keyboard_type_1_key.hotbar.9:57
+keyboard_type_1_key.inventory:67
+keyboard_type_1_key.togglePerspective:116
+keyboard_type_1_key.jump:32
+keyboard_type_1_key.sneak:16
+keyboard_type_1_key.sprint:17
+keyboard_type_1_key.left:65
+keyboard_type_1_key.right:68
+keyboard_type_1_key.back:83
+keyboard_type_1_key.forward:87
+keyboard_type_1_key.mobEffects:9
+keyboard_type_1_key.chat:84,13
+keyboard_type_1_key.command:191
+keyboard_type_1_key.emote:66
+keyboard_type_1_key.screenshot:113
+keyboard_type_1_key.menuTabLeft:219
+keyboard_type_1_key.menuTabRight:221
+keyboard_type_1_key.menuCancel:80
+keyboard_type_1_key.copyCoordinates:0
+keyboard_type_1_key.copyFacingCoordinates:0
+keyboard_type_1_key.closeCustomScreens:0
+keyboard_type_1_key.commandmacro.0:0
+keyboard_type_1_key.commandmacro.1:0
+keyboard_type_1_key.commandmacro.2:0
+keyboard_type_1_key.commandmacro.3:0
+keyboard_type_1_key.commandmacro.4:0
+keyboard_type_1_key.commandmacro.5:0
+keyboard_type_1_key.commandmacro.6:0
+keyboard_type_1_key.commandmacro.7:0
+keyboard_type_1_key.commandmacro.8:0
+keyboard_type_1_key.commandmacro.9:0`;
+
+    function generarOptionsCompleto(cambios) {
+      let resultado = BASE_OPTIONS_TXT;
+      for (const clave in cambios) {
+        const regex = new RegExp(`^${clave}:.*$`, 'm');
+        if (regex.test(resultado)) {
+          resultado = resultado.replace(regex, `${clave}:${cambios[clave]}`);
+        } else {
+          resultado += `\n${clave}:${cambios[clave]}`;
+        }
+      }
+      return resultado;
+    }
+    const modos = {
+      kaioken: { c: "#f97316", g: "rgba(249,115,22,0.4)", s: [200, 650, 'triangle', 0.3], estilo: 'duro', slug: "kaioken" },
+      sharp: { c: "#06b6d4", g: "rgba(6,182,212,0.4)", s: [520, 1040, 'sine', 0.22], estilo: 'suave', slug: "sharp-taau" },
+      horizon: { c: "#10b981", g: "rgba(16,185,129,0.4)", s: [260, 560, 'sine', 0.3], estilo: 'normal', slug: "horizon" },
+      max: { c: "#eab308", g: "rgba(234,179,8,0.45)", s: [220, 880, 'sawtooth', 0.35], estilo: 'electricidad', slug: "max" },
+      base: { c: "#60a5fa", g: "rgba(96,165,250,0.4)", s: [350, 520, 'sine', 0.18], estilo: 'suave', slug: "base" }
+    };
+
+    function abrirModo(m, cardEl) {
+      if (animando) return;
+      animando = true;
+      modoActual = m;
+      const cfg = modos[m];
+      const txtModo = textos[idiomaActual].modos[m];
+      document.documentElement.style.setProperty('--accent', cfg.c);
+      document.documentElement.style.setProperty('--accent-glow', cfg.g);
+      tocarSonido(cfg.s[0], cfg.s[1], cfg.s[2], cfg.s[3], cfg.estilo, m === 'horizon');
+
+      const todasLasCards = document.querySelectorAll('.mode-card');
+      todasLasCards.forEach(function(c) {
+        if (c === cardEl) c.classList.add('card-spinning');
+        else c.classList.add('card-fading');
+      });
+
+      setTimeout(function() {
+        document.getElementById('modo-titulo').textContent = txtModo.t;
+        document.getElementById('modo-descripcion').textContent = txtModo.d;
+        document.getElementById('vista-inicio').classList.add('hidden');
+
+        todasLasCards.forEach(function(c) {
+          c.classList.remove('card-spinning', 'card-fading');
+        });
+
+        const vistaModo = document.getElementById('vista-modo');
+        const panel = document.getElementById('panel-detalle');
+        vistaModo.classList.remove('hidden');
+        panel.classList.remove('panel-enter');
+        void panel.offsetWidth;
+        panel.classList.add('panel-enter');
+
+        calcularVersion(false);
+        animando = false;
+      }, 480);
+    }
+
+    function volverInicio() {
+      if (animando) return;
+      const veniaDeHorizon = (modoActual === 'horizon');
+      modoActual = 'inicio';
+      tocarSonido(440, 300, 'sine', 0.15, 'suave', veniaDeHorizon);
+      document.getElementById('vista-modo').classList.add('hidden');
+      const vistaInicio = document.getElementById('vista-inicio');
+      vistaInicio.classList.remove('hidden');
+      vistaInicio.classList.remove('panel-enter');
+      void vistaInicio.offsetWidth;
+      vistaInicio.classList.add('panel-enter');
+    }
+
+    function sonidoDescarga() {
+      tocarSonido(280, 740, 'triangle', 0.28, 'duro', modoActual === 'horizon');
+      const guia = document.getElementById('guia-instalacion');
+      if (guia) {
+        guia.style.display = 'block';
+        guia.classList.remove('panel-enter');
+        void guia.offsetWidth;
+        guia.classList.add('panel-enter');
+      }
+    }
+
+    function calcularVersion(sonar) {
+      if (sonar) tocarSonido(420, 680, 'sine', 0.14, 'suave', modoActual === 'horizon');
+      const t = textos[idiomaActual];
+      const dev = document.getElementById('spec-device').value;
+      const ram = document.getElementById('spec-ram').value;
+      const cpu = document.getElementById('spec-cpu').value;
+      const ver = document.getElementById('spec-ver').value;
+      actualizarIconosSpecs(dev, ram, cpu, ver);
+
+      let nivelFigura = 'medio';
+      if (ram === '4gb' || cpu === 'baja') {
+        nivelFigura = 'bajo';
+      } else if (ram === '16gb' && cpu === 'alta' && (dev === 'pcgamer' || modoActual === 'max')) {
+        nivelFigura = 'ultra';
+      } else if (ram === '16gb' || cpu === 'alta' || dev === 'pcgamer') {
+        nivelFigura = 'alto';
+      }
+      actualizarFigura3DModo(nivelFigura);
+
+      let chunks = 8, defChunks = 8, rtxChunks = 4, fov = 75, taauNum = 65, fps = dev === 'android' ? 60 : 0, fancy = 1, msaa = 0, label = t.edMedia;
+      let shadowQ = 2, fogQ = 2, reflQ = 2, cloudQ = 0;
+
+      if (ram === '4gb' || cpu === 'baja') {
+        label = t.edLigera;
+        chunks = modoActual === 'horizon' ? 12 : 6;
+        defChunks = modoActual === 'horizon' ? 10 : (modoActual === 'base' ? 4 : 6);
+        rtxChunks = 2;
+        fov = modoActual === 'horizon' ? 80 : 65;
+        taauNum = modoActual === 'sharp' ? 65 : 50;
+        fancy = modoActual === 'max' ? 1 : 0;
+        shadowQ = 0; fogQ = 0; reflQ = 0;
+      } else if (ram === '16gb' || cpu === 'alta') {
+        label = t.edPotente;
+        chunks = modoActual === 'horizon' ? 24 : (modoActual === 'max' ? 20 : 12);
+        defChunks = modoActual === 'horizon' ? 20 : (modoActual === 'max' ? 16 : 12);
+        rtxChunks = dev === 'pcgamer' ? (modoActual === 'horizon' ? 14 : (modoActual === 'max' ? 12 : 8)) : 6;
+        fov = modoActual === 'horizon' ? 95 : (dev === 'pcgamer' ? 90 : 80);
+        taauNum = modoActual === 'sharp' ? 85 : (modoActual === 'max' ? 100 : 75);
+        msaa = modoActual === 'max' ? 2 : 0;
+        shadowQ = modoActual === 'max' ? 3 : 2;
+        fogQ = modoActual === 'max' ? 4 : 2;
+        reflQ = modoActual === 'max' ? 4 : 2;
+        cloudQ = modoActual === 'max' ? 2 : 0;
+      } else {
+        chunks = modoActual === 'horizon' ? 18 : (modoActual === 'base' ? 6 : 8);
+        defChunks = modoActual === 'horizon' ? 14 : (modoActual === 'base' ? 6 : 8);
+        rtxChunks = dev === 'pcgamer' ? 6 : 4;
+        fov = modoActual === 'horizon' ? 85 : (modoActual === 'base' ? 65 : 75);
+        taauNum = modoActual === 'sharp' ? 75 : (modoActual === 'max' ? 80 : 60);
+        fancy = modoActual === 'base' ? 0 : 1;
+        shadowQ = 1; fogQ = 1; reflQ = 1;
+      }
+      if (!vibrantActivo) {
+        defChunks = 0;
+        rtxChunks = 0;
+        msaa = 0;
+        shadowQ = 0;
+        fogQ = 0;
+        reflQ = 0;
+        chunks = chunks + (ram === '16gb' || cpu === 'alta' ? 8 : 4);
+      }
+
+      const es21 = (ver === '1.21x');
+      const blocks = chunks * 16;
+      const gMode = vibrantActivo ? (es21 ? 3 : 2) : fancy;
+      const gPreset = (ram === '16gb' || cpu === 'alta') ? 2 : ((ram === '4gb' || cpu === 'baja') ? 0 : 1);
+      const verMinor = es21 ? 21 : 26;
+      const verPatch = es21 ? 131 : 71;
+
+      const resumenPreview = `version:${ver}\ngraphics_mode:${gMode}\ngfx_vsync:0\ngfx_max_framerate:${fps}\ngfx_viewdistance:${blocks}\ndeferred_viewdistance:${defChunks}\nraytracing_viewdistance:${rtxChunks}\ngfx_field_of_view:${fov}\nupscaling_percentage:${taauNum}\nshadow_quality:${shadowQ}\nvolumetric_fog_quality:${fogQ}\nreflections_quality:${reflQ}`;
+
+      const fullOptionsContent = generarOptionsCompleto({
+        options_version_minor: verMinor,
+        options_version_patch: verPatch,
+        graphics_mode: gMode,
+        graphics_quality_preset_mode: gPreset,
+        gfx_vsync: 0,
+        gfx_max_framerate: fps,
+        gfx_viewdistance: blocks,
+        deferred_viewdistance: defChunks,
+        raytracing_viewdistance: rtxChunks,
+        gfx_field_of_view: fov,
+        upscaling_percentage: taauNum,
+        gfx_transparentleaves: fancy,
+        gfx_fancyskies: fancy,
+        gfx_smoothlighting: fancy,
+        gfx_msaa: msaa,
+        shadow_quality: shadowQ,
+        volumetric_fog_quality: fogQ,
+        reflections_quality: reflQ,
+        cloud_quality: cloudQ
+      });
+
+      const blobUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(fullOptionsContent);
+      const vibSuffix = vibrantActivo ? 'vibrant' : 'novibrant';
+      const verSlug = es21 ? 'v1-21x' : 'v26x';
+      const txtFile = `OptiZenkai-${modos[modoActual].slug}-${verSlug}-${vibSuffix}-${dev}-${ram}.txt`;
+      const guiaTitulo = es21 ? t.guiaT21 : t.guiaT26;
+      const guiaRutaPC = es21 ? t.guiaPC21 : t.guiaPC26;
+
+      document.getElementById('caja-descarga').innerHTML = `
+        <div class="creeper-bg"></div>
+        <h3>${t.verWord}: ${label} (${dev.toUpperCase()} • ${ver})</h3>
+        <div class="badges"><span class="badge">MC: ${ver}</span><span class="badge">Chunks: ${chunks}</span><span class="badge">Vibrant: ${vibrantActivo ? defChunks : 'OFF'}</span><span class="badge">RTX: ${vibrantActivo ? rtxChunks : 'OFF'}</span><span class="badge">FOV: ${fov}°</span><span class="badge">TAAU: ${taauNum}%</span><span class="badge">FPS: ${fps===0?t.fpsUnlim:'60'}</span></div>
+        <div class="code-box"><pre>${resumenPreview}</pre></div>
+        <a href="${blobUrl}" download="${txtFile}" class="btn-download" onclick="sonidoDescarga()">${t.dlBtn} ${txtFile}</a>
+        <div id="guia-instalacion" style="display:none; margin-top:1.2rem; padding:1rem; background:rgba(5,8,14,0.92); border:1px solid var(--accent); border-radius:8px; font-size:0.84rem;">
+          <strong style="color:var(--accent); display:block; margin-bottom:0.4rem;">${guiaTitulo}</strong>
+          <p style="margin-bottom:0.4rem; color:#e2e8f0;">${t.guiaAndroid}</p>
+          <p style="color:#e2e8f0;">${guiaRutaPC}</p>
+        </div>`;
+    }
+    function renderComentarios() {
+      const l = JSON.parse(localStorage.getItem('oz_comments')) || [{ n: "Creador OptiZenkai", e: "i5-1235U • Kaioken 26.x", m: "¡Entra a cada apartado, elige 26.x o 1.21.x y genera tu versión!" }];
+      document.getElementById('lista-comentarios').innerHTML = l.map(function(c) {
+        return `<div class="comment-item"><strong>${c.n}</strong> <small style="color:#f97316">(${c.e})</small><p>${c.m}</p></div>`;
+      }).join('');
+    }
+
+    function agregarComentario(ev) {
+      ev.preventDefault();
+      const n = document.getElementById('nombre').value;
+      const e = document.getElementById('equipo').value;
+      const m = document.getElementById('mensaje').value;
+      const l = JSON.parse(localStorage.getItem('oz_comments')) || [];
+      l.unshift({ n, e, m });
+      localStorage.setItem('oz_comments', JSON.stringify(l));
+      tocarSonido(300, 750, 'triangle', 0.25, 'duro', modoActual === 'horizon');
+      ev.target.reset();
+      renderComentarios();
+    }
+
+    renderAgradecimientos();
+    renderComentarios();
+  </script>
+</body>
+</html>
